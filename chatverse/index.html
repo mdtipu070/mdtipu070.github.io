@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatVerse — Real-Time Team &amp; Client Messaging Web Workspace</title>
+  <meta name="description" content="Real-time team and client messaging web app with project channels, threaded discussions, instant cross-channel search, and production Node.js WebSocket code.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Md. Ashrafuzzaman">
+  <link rel="canonical" href="https://mdtipu070.github.io/chatverse/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ChatVerse Messaging">
+  <meta property="og:title" content="ChatVerse — Real-Time Team &amp; Client Messaging Web Workspace">
+  <meta property="og:description" content="Organize team and client communication with channels, slide-over threads, instant search, emoji reactions, and Node.js WebSocket architecture.">
+  <meta property="og:url" content="https://mdtipu070.github.io/chatverse/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ChatVerse — Real-Time Team &amp; Client Messaging Web Workspace">
+  <meta name="twitter:description" content="Channels, threaded replies, instant cross-channel search, and ready-to-deploy Node.js WebSocket server code.">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "ChatVerse",
+        "applicationCategory": "CommunicationApplication",
+        "operatingSystem": "Web Browser",
+        "url": "https://mdtipu070.github.io/chatverse/",
+        "description": "Real-time team and client messaging web application featuring organized channels, slide-over threaded replies, instant search, live WebSocket frame inspection, and Node.js server code.",
+        "author": {
+          "@type": "Person",
+          "name": "Md. Ashrafuzzaman",
+          "url": "https://mdtipu070.github.io/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Portfolio",
+            "item": "https://mdtipu070.github.io/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "ChatVerse",
+            "item": "https://mdtipu070.github.io/chatverse/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      background: #6366f1;
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border-radius: 0 0 0.5rem 0;
+    }
+    .skip-link:focus {
+      left: 0;
+    }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    .ws-pulse {
+      animation: wsBlink 2s ease-in-out infinite;
+    }
+    @keyframes wsBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+  </style>
+</head>
+<body class="flex h-screen flex-col overflow-hidden antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <a href="#main-chat" class="skip-link">Skip to messaging workspace</a>
+
+  <!-- Top App Bar -->
+  <header class="z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-950/95 px-3 py-2.5 sm:px-4">
+    <div class="flex items-center gap-2.5">
+      <button id="btn-mobile-menu" type="button" class="rounded-lg border border-slate-800 p-1.5 text-slate-300 hover:bg-slate-800 lg:hidden" aria-label="Toggle channels menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-lg shadow-indigo-500/20">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base">ChatVerse</h1>
+      </div>
+      <span class="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 sm:inline-flex">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 ws-pulse"></span>
+        WS Simulator Live
+      </span>
+    </div>
+
+    <!-- Global Search -->
+    <div class="relative mx-2 hidden max-w-md flex-1 md:block">
+      <label for="global-search" class="sr-only">Search channels and messages</label>
+      <input id="global-search" type="search" placeholder="Search messages, channels, or threads (press /)" class="w-full rounded-lg border border-slate-800 bg-slate-900/90 py-1.5 pl-3 pr-3 text-xs text-slate-100 placeholder-slate-400 focus:border-indigo-400 focus:outline-none">
+      <div id="search-results" class="thin-scroll absolute left-0 right-0 top-full z-40 mt-1.5 hidden max-h-72 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-2 shadow-2xl"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <nav aria-label="Workspace tools" class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-open-server" type="button" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25">
+        Node.js WS Code
+      </button>
+      <button id="btn-open-seo" type="button" class="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20">
+        SEO 100/100
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="relative flex min-h-0 flex-1 overflow-hidden">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-950/70 lg:hidden"></div>
+
+    <!-- Left Channels & DM Sidebar -->
+    <aside id="sidebar" aria-label="Channels and direct messages" class="thin-scroll fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-slate-800/90 bg-slate-950 transition-transform duration-200 lg:static lg:translate-x-0">
+      <div class="p-3 md:hidden">
+        <label for="mobile-search" class="sr-only">Search messages</label>
+        <input id="mobile-search" type="search" placeholder="Search messages..." class="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-400 focus:border-indigo-400 focus:outline-none">
+      </div>
+
+      <div class="flex items-center justify-between px-3.5 pt-3 pb-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Channels</span>
+        <button id="btn-new-channel" type="button" class="rounded px-1.5 py-0.5 text-xs font-bold text-indigo-300 hover:bg-indigo-500/20" title="Create channel">+ New</button>
+      </div>
+      <ul id="channel-list" class="space-y-0.5 px-2"></ul>
+
+      <div class="mt-4 px-3.5 pb-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Client &amp; Team DMs</span>
+      </div>
+      <ul id="dm-list" class="space-y-0.5 px-2"></ul>
+
+      <div class="mt-auto border-t border-slate-800/90 p-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-500/25 text-xs font-bold text-indigo-200 ring-1 ring-indigo-500/40">MA</div>
+            <div class="min-w-0">
+              <div class="truncate text-xs font-semibold text-white">Md. Ashrafuzzaman</div>
+              <div class="text-[10px] text-emerald-400">Online · Lead Dev</div>
+            </div>
+          </div>
+          <button id="btn-reset-demo" type="button" class="rounded border border-slate-800 px-2 py-1 text-[10px] font-medium text-slate-400 hover:border-slate-600 hover:text-white" title="Reset sample messages">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Chat Stream -->
+    <main id="main-chat" class="flex min-w-0 flex-1 flex-col bg-[#0b101d]">
+      <!-- Channel Header -->
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/60 px-4 py-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 id="active-channel-title" class="truncate text-sm font-bold text-white sm:text-base">#general</h2>
+            <span id="active-channel-members" class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">6 members</span>
+          </div>
+          <p id="active-channel-topic" class="truncate text-xs text-slate-400">Team announcements, deployments, and client handoffs</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-filter-pinned" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-indigo-400 hover:text-white">
+            Pinned Only
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages List -->
+      <div id="messages-container" class="thin-scroll flex-1 space-y-3 overflow-y-auto px-4 py-4"></div>
+
+      <!-- Typing Indicator -->
+      <div id="typing-indicator" class="hidden shrink-0 px-4 pb-1 text-xs italic text-indigo-300"></div>
+
+      <!-- Composer -->
+      <form id="composer-form" class="shrink-0 border-t border-slate-800/80 bg-slate-950/70 p-3">
+        <div id="attachment-bar" class="mb-2 hidden flex-wrap gap-1.5"></div>
+        <div class="flex items-end gap-2 rounded-xl border border-slate-700/90 bg-slate-900/90 p-2 focus-within:border-indigo-400">
+          <button id="btn-attach-mock" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-indigo-300" title="Attach sample file">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+            </svg>
+          </button>
+          <label for="message-input" class="sr-only">Write a message</label>
+          <textarea id="message-input" rows="1" placeholder="Message #general... (Enter to send)" class="max-h-28 flex-1 resize-none bg-transparent py-1 text-xs text-slate-100 placeholder-slate-400 focus:outline-none sm:text-sm"></textarea>
+          <button type="submit" class="rounded-lg bg-indigo-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-400">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Thread Slide-Over Panel -->
+    <aside id="thread-panel" aria-label="Message thread" class="hidden w-full flex-col border-l border-slate-800/90 bg-slate-950 sm:w-80 lg:w-96">
+      <div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
+        <div>
+          <h3 class="text-sm font-bold text-white">Thread</h3>
+          <p id="thread-subtitle" class="text-[11px] text-slate-400">#general</p>
+        </div>
+        <button id="btn-close-thread" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close thread">&times;</button>
+      </div>
+      <div id="thread-body" class="thin-scroll flex-1 space-y-3 overflow-y-auto p-4"></div>
+      <form id="thread-form" class="border-t border-slate-800 p-3">
+        <div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 p-2 focus-within:border-indigo-400">
+          <label for="thread-input" class="sr-only">Reply in thread</label>
+          <input id="thread-input" type="text" placeholder="Reply in thread..." class="flex-1 bg-transparent px-1 text-xs text-slate-100 placeholder-slate-400 focus:outline-none">
+          <button type="submit" class="rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400">Reply</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Compact Semantic Footer -->
+  <footer class="flex shrink-0 items-center justify-between border-t border-slate-800/80 bg-slate-950 px-4 py-1.5 text-[11px] text-slate-400">
+    <span>ChatVerse &middot; Built by <strong class="text-slate-200">Md. Ashrafuzzaman</strong></span>
+    <span>Press <kbd class="rounded bg-slate-800 px-1 text-slate-200">/</kbd> to search &middot; Simulated WebSocket preview</span>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-10 right-4 z-50 translate-y-4 rounded-xl border border-indigo-500/40 bg-slate-900/95 px-3.5 py-2 text-xs font-semibold text-indigo-200 opacity-0 shadow-xl transition-all duration-300"></div>
+
+  <!-- New Channel Modal -->
+  <div id="channel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="channel-modal-title">
+    <form id="new-channel-form" class="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 id="channel-modal-title" class="text-sm font-bold text-white">Create New Channel</h2>
+        <button id="btn-close-channel-modal" type="button" class="rounded p-1 text-slate-400 hover:text-white" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="new-channel-name" class="block text-xs font-medium text-slate-300">Channel name</label>
+          <input id="new-channel-name" type="text" required placeholder="e.g. client-onboarding" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none">
+        </div>
+        <div>
+          <label for="new-channel-topic" class="block text-xs font-medium text-slate-300">Topic</label>
+          <input id="new-channel-topic" type="text" placeholder="Short description of this channel" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none">
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="btn-cancel-channel" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white">Cancel</button>
+        <button type="submit" class="rounded-lg bg-indigo-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400">Create Channel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Node.js WebSocket Server Code & Frame Log Modal -->
+  <div id="server-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="server-modal-title">
+    <div class="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="server-modal-title" class="text-base font-bold text-white">Node.js WebSocket Server &amp; Live Frame Log</h2>
+          <p class="text-xs text-slate-400">Production ws + Express server architecture included in the downloadable repo zip</p>
+        </div>
+        <button id="btn-close-server" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close server modal">&times;</button>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+          <button type="button" data-code-tab="server" class="code-tab rounded-md bg-indigo-500/25 px-3 py-1 font-semibold text-indigo-200">server.js</button>
+          <button type="button" data-code-tab="pkg" class="code-tab rounded-md px-3 py-1 font-medium text-slate-400 hover:text-white">package.json</button>
+          <button type="button" data-code-tab="frames" class="code-tab rounded-md px-3 py-1 font-medium text-slate-400 hover:text-white">Live WS Frames</button>
+        </div>
+        <button id="btn-copy-code" type="button" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-indigo-400 hover:text-indigo-200">Copy Active Tab</button>
+      </div>
+      <pre id="server-code-view" class="thin-scroll mt-3 flex-1 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-[11px] leading-relaxed text-slate-200"></pre>
+    </div>
+  </div>
+
+  <!-- Live SEO 100/100 Audit Modal -->
+  <div id="seo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="seo-modal-title">
+    <div class="thin-scroll max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="seo-modal-title" class="text-base font-bold text-white">Live 12-Point Technical SEO Audit</h2>
+          <p class="text-xs text-slate-400">Real-time DOM check for ChatVerse search-engine readiness</p>
+        </div>
+        <button id="btn-close-seo" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close SEO modal">&times;</button>
+      </div>
+      <div class="mt-4 flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
+        <div>
+          <div class="text-xs font-medium text-emerald-200">Verified Technical SEO Score</div>
+          <div id="seo-score-label" class="text-2xl font-extrabold text-emerald-400">100 / 100</div>
+        </div>
+        <span id="seo-pass-badge" class="rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950">12 / 12 Passed</span>
+      </div>
+      <ul id="seo-checklist" class="mt-4 space-y-2 text-xs"></ul>
+    </div>
+  </div>
+
+  <script>
+    const SERVER_JS_SNIPPET = `import http from 'http';
+import express from 'express';
+import { WebSocketServer } from 'ws';
+
+const app = express();
+app.use(express.json());
+app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'chatverse-ws' }));
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server, path: '/ws' });
+const rooms = new Map();
+
+function broadcast(channelId, payload) {
+  const frame = JSON.stringify(payload);
+  const clients = rooms.get(channelId) || new Set();
+  for (const client of clients) {
+    if (client.readyState === 1) client.send(frame);
+  }
+}
+
+wss.on('connection', (ws) => {
+  ws.isAlive = true;
+  ws.channels = new Set(['general']);
+  if (!rooms.has('general')) rooms.set('general', new Set());
+  rooms.get('general').add(ws);
+
+  ws.on('pong', () => { ws.isAlive = true; });
+  ws.on('message', (raw) => {
+    try {
+      const evt = JSON.parse(raw.toString());
+      if (evt.type === 'channel:join') {
+        if (!rooms.has(evt.channelId)) rooms.set(evt.channelId, new Set());
+        rooms.get(evt.channelId).add(ws);
+        ws.channels.add(evt.channelId);
+      } else if (['message:new', 'thread:reply', 'reaction:toggle', 'typing:start'].includes(evt.type)) {
+        broadcast(evt.channelId, { ...evt, serverTs: new Date().toISOString() });
+      }
+    } catch (err) {
+      ws.send(JSON.stringify({ type: 'error', message: 'Invalid JSON frame' }));
+    }
+  });
+
+  ws.on('close', () => {
+    for (const ch of ws.channels) rooms.get(ch)?.delete(ws);
+  });
+});
+
+setInterval(() => {
+  wss.clients.forEach((ws) => {
+    if (!ws.isAlive) return ws.terminate();
+    ws.isAlive = false;
+    ws.ping();
+  });
+}, 30000);
+
+const PORT = process.env.PORT || 8080;
+server.listen(PORT, () => console.log('ChatVerse WS listening on port ' + PORT));`;
+
+    const PACKAGE_JSON_SNIPPET = `{
+  "name": "chatverse-ws-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}`;
+
+    const INITIAL_DATA = {
+      channels: [
+        { id: 'general', name: 'general', type: 'channel', topic: 'Team announcements, deployments, and client handoffs', members: 6, unread: 0 },
+        { id: 'smmatics-launch', name: 'smmatics-launch', type: 'channel', topic: 'SMMATICs dark & gold luxury storefront QA and payments', members: 4, unread: 2 },
+        { id: 'shopforge-ai', name: 'shopforge-ai', type: 'channel', topic: 'Multilingual inbox AI responder and FastAPI courier sync', members: 5, unread: 0 },
+        { id: 'client-support', name: 'client-support', type: 'channel', topic: 'Live SLA escalations and client feedback triage', members: 4, unread: 1 },
+        { id: 'dm-sarah', name: 'Sarah Jenkins (Client)', type: 'dm', topic: 'Direct message · Product Director, UK', members: 2, unread: 1, online: true },
+        { id: 'dm-tanvir', name: 'Tanvir Ahmed (Backend)', type: 'dm', topic: 'Direct message · Node.js & WebSocket Engineer', members: 2, unread: 0, online: true }
+      ],
+      messages: {
+        'general': [
+          {
+            id: 'm1', author: 'Sarah Jenkins', initials: 'SJ', role: 'Client', time: '09:15 AM', pinned: true,
+            text: 'Morning team! Just reviewed the updated StatBoard Core Web Vitals report — LCP dropped under 1.5s across all key landing pages.',
+            attachments: ['CWV-Executive-Summary.pdf'],
+            reactions: { '🚀': 3, '👍': 2 },
+            replies: [
+              { id: 'r1', author: 'Md. Ashrafuzzaman', initials: 'MA', time: '09:18 AM', text: 'Glad to hear it! Preloading the hero asset and locking card dimensions resolved the mobile CLS spike.' },
+              { id: 'r2', author: 'Tanvir Ahmed', initials: 'TA', time: '09:21 AM', text: 'Also pushed the HTTP/3 cache headers to production edge.' }
+            ]
+          },
+          {
+            id: 'm2', author: 'Tanvir Ahmed', initials: 'TA', role: 'Backend', time: '10:04 AM', pinned: false,
+            text: 'WebSocket heartbeat interval is tuned to 30s with automatic channel room cleanup on disconnect. Ready for load testing.',
+            attachments: [],
+            reactions: { '✅': 2 },
+            replies: []
+          }
+        ],
+        'smmatics-launch': [
+          {
+            id: 'm3', author: 'Sarah Jenkins', initials: 'SJ', role: 'Client', time: '11:20 AM', pinned: true,
+            text: 'The new animated SMMATICs neon logo and Italian Nappa leather blazer collection look sharp. Can we confirm bKash and Stripe sandbox checkout flows before tonight?',
+            attachments: ['SMMATICs-QA-Checklist.md'],
+            reactions: { '🔥': 4 },
+            replies: [
+              { id: 'r3', author: 'Md. Ashrafuzzaman', initials: 'MA', time: '11:24 AM', text: 'Both Stripe Card and bKash/Nagad sandbox flows are verified with promo code SMM15.' }
+            ]
+          }
+        ],
+        'shopforge-ai': [
+          {
+            id: 'm4', author: 'Tanvir Ahmed', initials: 'TA', role: 'Backend', time: '01:12 PM', pinned: false,
+            text: 'FastAPI courier webhook endpoint is syncing Steadfast and Pathao statuses in under 140ms p95.',
+            attachments: [],
+            reactions: { '🚀': 2 },
+            replies: []
+          }
+        ],
+        'client-support': [
+          {
+            id: 'm5', author: 'Nadia Rahman', initials: 'NR', role: 'Support', time: '02:05 PM', pinned: false,
+            text: 'Client ticket #482 asking how to export JSON reports from TaskFlow and StatBoard — shared the quick guide.',
+            attachments: [],
+            reactions: { '👍': 1 },
+            replies: []
+          }
+        ],
+        'dm-sarah': [
+          {
+            id: 'm6', author: 'Sarah Jenkins', initials: 'SJ', role: 'Client', time: '02:30 PM', pinned: false,
+            text: 'Hi Ashrafuzzaman, are we still on for the Friday sprint demo with all 6 portfolio apps live on GitHub Pages?',
+            attachments: [],
+            reactions: {},
+            replies: []
+          }
+        ],
+        'dm-tanvir': [
+          {
+            id: 'm7', author: 'Tanvir Ahmed', initials: 'TA', role: 'Backend', time: '02:42 PM', pinned: false,
+            text: 'Let me know when you want me to spin up the staging Docker container for ChatVerse WS.',
+            attachments: [],
+            reactions: { '👍': 1 },
+            replies: []
+          }
+        ]
+      }
+    };
+
+    const MOCK_ATTACHMENTS = ['Sprint-Architecture.pdf', 'UI-Specs-v2.png', 'API-Contract.json', 'Lighthouse-Audit-100.pdf'];
+    const AUTO_REPLIES = [
+      'Got it — logging that in our sprint tracker now.',
+      'Looks solid! Just confirmed the WebSocket broadcast on my side.',
+      'Great catch. I will verify the staging build and follow up in this thread.',
+      'Confirmed — all checks are green and ready for client review.'
+    ];
+
+    let state = {
+      channels: [],
+      messages: {},
+      activeChannelId: 'general',
+      activeThreadMsgId: null,
+      pinnedOnly: false,
+      pendingAttachments: [],
+      activeCodeTab: 'server',
+      wsFrames: [
+        { ts: new Date().toISOString(), dir: 'IN', type: 'ws:connected', channelId: 'general', status: '200 OK (Simulated)' }
+      ]
+    };
+
+    function cloneInitial() {
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('chatverse_state_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.channels && parsed.messages) {
+            state.channels = parsed.channels;
+            state.messages = parsed.messages;
+            state.activeChannelId = parsed.activeChannelId || 'general';
+            return;
+          }
+        }
+      } catch (_) {}
+      const init = cloneInitial();
+      state.channels = init.channels;
+      state.messages = init.messages;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('chatverse_state_v1', JSON.stringify({
+          channels: state.channels,
+          messages: state.messages,
+          activeChannelId: state.activeChannelId
+        }));
+      } catch (_) {}
+    }
+
+    function logWsFrame(dir, type, payload) {
+      state.wsFrames.unshift({ ts: new Date().toISOString(), dir, type, ...payload });
+      if (state.wsFrames.length > 25) state.wsFrames.pop();
+      if (state.activeCodeTab === 'frames') renderServerCode();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-4');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function currentTimeLabel() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderSidebar() {
+      const chList = document.getElementById('channel-list');
+      const dmList = document.getElementById('dm-list');
+
+      chList.innerHTML = state.channels.filter(c => c.type === 'channel').map(c => {
+        const active = c.id === state.activeChannelId;
+        return `
+          <li>
+            <button type="button" data-ch-id="${c.id}" class="ch-btn flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${active ? 'bg-indigo-500/20 font-semibold text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white'}">
+              <span class="truncate"><span class="text-slate-500">#</span> ${escapeHtml(c.name)}</span>
+              ${c.unread > 0 ? `<span class="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold text-white">${c.unread}</span>` : ''}
+            </button>
+          </li>
+        `;
+      }).join('');
+
+      dmList.innerHTML = state.channels.filter(c => c.type === 'dm').map(c => {
+        const active = c.id === state.activeChannelId;
+        return `
+          <li>
+            <button type="button" data-ch-id="${c.id}" class="ch-btn flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition ${active ? 'bg-indigo-500/20 font-semibold text-white' : 'text-slate-300 hover:bg-slate-900 hover:text-white'}">
+              <span class="flex items-center gap-2 truncate">
+                <span class="h-2 w-2 shrink-0 rounded-full ${c.online ? 'bg-emerald-400' : 'bg-slate-500'}"></span>
+                <span class="truncate">${escapeHtml(c.name)}</span>
+              </span>
+              ${c.unread > 0 ? `<span class="rounded-full bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold text-white">${c.unread}</span>` : ''}
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderMessages() {
+      const ch = state.channels.find(c => c.id === state.activeChannelId) || state.channels[0];
+      document.getElementById('active-channel-title').textContent = ch.type === 'channel' ? `#${ch.name}` : ch.name;
+      document.getElementById('active-channel-topic').textContent = ch.topic;
+      document.getElementById('active-channel-members').textContent = `${ch.members} members`;
+      document.getElementById('message-input').placeholder = `Message ${ch.type === 'channel' ? '#' + ch.name : ch.name}... (Enter to send)`;
+
+      const allMsgs = state.messages[ch.id] || [];
+      const msgs = state.pinnedOnly ? allMsgs.filter(m => m.pinned) : allMsgs;
+      const container = document.getElementById('messages-container');
+
+      if (!msgs.length) {
+        container.innerHTML = `<div class="rounded-xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-400">${state.pinnedOnly ? 'No pinned messages in this channel yet.' : 'No messages yet. Start the conversation below!'}</div>`;
+        return;
+      }
+
+      container.innerHTML = msgs.map(m => {
+        const isMe = m.author === 'Md. Ashrafuzzaman';
+        const reactionsHtml = Object.entries(m.reactions || {}).filter(([, count]) => count > 0).map(([emoji, count]) => `
+          <button type="button" data-react-msg="${m.id}" data-emoji="${emoji}" class="react-btn inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-200 hover:border-indigo-400">
+            <span>${emoji}</span><span>${count}</span>
+          </button>
+        `).join('');
+
+        const attachHtml = (m.attachments || []).map(a => `
+          <span class="inline-flex items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-200">📎 ${escapeHtml(a)}</span>
+        `).join('');
+
+        return `
+          <article id="msg-${m.id}" class="group rounded-xl border ${m.pinned ? 'border-amber-500/35 bg-amber-500/5' : 'border-slate-800/70 bg-slate-900/55'} p-3.5 transition hover:border-slate-700">
+            <div class="flex items-start gap-3">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isMe ? 'bg-indigo-500/30 text-indigo-200' : 'bg-slate-800 text-slate-200'} text-xs font-bold">${escapeHtml(m.initials)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-white">${escapeHtml(m.author)}</span>
+                    <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">${escapeHtml(m.role || 'Team')}</span>
+                    <span class="text-[11px] text-slate-500">${escapeHtml(m.time)}</span>
+                    ${m.pinned ? '<span class="text-[10px] font-semibold text-amber-300">📌 Pinned</span>' : ''}
+                  </div>
+                  <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                    <button type="button" data-react-msg="${m.id}" data-emoji="👍" class="react-btn rounded px-1.5 py-0.5 text-xs hover:bg-slate-800" title="Thumbs up">👍</button>
+                    <button type="button" data-react-msg="${m.id}" data-emoji="🚀" class="react-btn rounded px-1.5 py-0.5 text-xs hover:bg-slate-800" title="Rocket">🚀</button>
+                    <button type="button" data-pin-msg="${m.id}" class="pin-btn rounded px-1.5 py-0.5 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-amber-300">${m.pinned ? 'Unpin' : 'Pin'}</button>
+                    <button type="button" data-thread-msg="${m.id}" class="thread-btn rounded px-1.5 py-0.5 text-[11px] text-indigo-300 hover:bg-indigo-500/20">Thread</button>
+                  </div>
+                </div>
+                <p class="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-200 sm:text-sm">${escapeHtml(m.text)}</p>
+                ${attachHtml ? `<div class="mt-2 flex flex-wrap gap-1.5">${attachHtml}</div>` : ''}
+                <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                  ${reactionsHtml}
+                  ${m.replies.length > 0 ? `<button type="button" data-thread-msg="${m.id}" class="thread-btn text-[11px] font-semibold text-indigo-300 hover:underline">${m.replies.length} ${m.replies.length === 1 ? 'reply' : 'replies'} &rarr;</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderThread() {
+      const panel = document.getElementById('thread-panel');
+      if (!state.activeThreadMsgId) {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+        return;
+      }
+      const msgs = state.messages[state.activeChannelId] || [];
+      const parent = msgs.find(m => m.id === state.activeThreadMsgId);
+      if (!parent) {
+        state.activeThreadMsgId = null;
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+        return;
+      }
+      const ch = state.channels.find(c => c.id === state.activeChannelId);
+      document.getElementById('thread-subtitle').textContent = ch.type === 'channel' ? `#${ch.name}` : ch.name;
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+
+      const body = document.getElementById('thread-body');
+      body.innerHTML = `
+        <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white">${escapeHtml(parent.author)}</span>
+            <span class="text-[10px] text-slate-400">${escapeHtml(parent.time)}</span>
+          </div>
+          <p class="mt-1 text-xs leading-relaxed text-slate-200">${escapeHtml(parent.text)}</p>
+        </div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${parent.replies.length} Replies</div>
+        ${parent.replies.map(r => `
+          <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-white">${escapeHtml(r.author)}</span>
+              <span class="text-[10px] text-slate-500">${escapeHtml(r.time)}</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-300">${escapeHtml(r.text)}</p>
+          </div>
+        `).join('')}
+      `;
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function renderAttachments() {
+      const bar = document.getElementById('attachment-bar');
+      if (!state.pendingAttachments.length) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      bar.innerHTML = state.pendingAttachments.map((f, idx) => `
+        <span class="inline-flex items-center gap-1.5 rounded-md border border-indigo-500/40 bg-indigo-500/15 px-2 py-0.5 text-[11px] text-indigo-200">
+          📎 ${escapeHtml(f)}
+          <button type="button" data-rm-att="${idx}" class="rm-att-btn font-bold text-indigo-300 hover:text-white">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function renderServerCode() {
+      const view = document.getElementById('server-code-view');
+      if (state.activeCodeTab === 'server') {
+        view.textContent = SERVER_JS_SNIPPET;
+      } else if (state.activeCodeTab === 'pkg') {
+        view.textContent = PACKAGE_JSON_SNIPPET;
+      } else {
+        view.textContent = state.wsFrames.map(f => JSON.stringify(f)).join('\n');
+      }
+    }
+
+    function triggerSimulatedPeerReply(channelId) {
+      const typing = document.getElementById('typing-indicator');
+      const peer = channelId === 'dm-tanvir' ? { name: 'Tanvir Ahmed', initials: 'TA', role: 'Backend' } : { name: 'Sarah Jenkins', initials: 'SJ', role: 'Client' };
+      typing.textContent = `${peer.name} is typing...`;
+      typing.classList.remove('hidden');
+      logWsFrame('IN', 'typing:start', { channelId, user: peer.name });
+
+      setTimeout(() => {
+        typing.classList.add('hidden');
+        const replyMsg = {
+          id: 'm' + Date.now(),
+          author: peer.name,
+          initials: peer.initials,
+          role: peer.role,
+          time: currentTimeLabel(),
+          pinned: false,
+          text: AUTO_REPLIES[Math.floor(Math.random() * AUTO_REPLIES.length)],
+          attachments: [],
+          reactions: {},
+          replies: []
+        };
+        if (!state.messages[channelId]) state.messages[channelId] = [];
+        state.messages[channelId].push(replyMsg);
+        logWsFrame('IN', 'message:new', { channelId, author: peer.name, id: replyMsg.id });
+        saveState();
+        if (state.activeChannelId === channelId) renderMessages();
+      }, 1300);
+    }
+
+    function runSearch(query) {
+      const box = document.getElementById('search-results');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+      const hits = [];
+      state.channels.forEach(ch => {
+        (state.messages[ch.id] || []).forEach(m => {
+          if (m.text.toLowerCase().includes(q) || m.author.toLowerCase().includes(q)) {
+            hits.push({ channelId: ch.id, channelName: ch.name, msgId: m.id, author: m.author, text: m.text });
+          }
+          (m.replies || []).forEach(r => {
+            if (r.text.toLowerCase().includes(q)) {
+              hits.push({ channelId: ch.id, channelName: ch.name, msgId: m.id, author: r.author, text: `[Thread] ${r.text}` });
+            }
+          });
+        });
+      });
+
+      box.classList.remove('hidden');
+      if (!hits.length) {
+        box.innerHTML = `<div class="p-3 text-center text-xs text-slate-400">No matches for "${escapeHtml(query)}"</div>`;
+        return;
+      }
+      box.innerHTML = hits.slice(0, 8).map(h => `
+        <button type="button" data-jump-ch="${h.channelId}" data-jump-msg="${h.msgId}" class="jump-btn block w-full rounded-lg p-2 text-left hover:bg-slate-800">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-indigo-300">#${escapeHtml(h.channelName)}</span>
+            <span class="text-slate-400">${escapeHtml(h.author)}</span>
+          </div>
+          <p class="mt-0.5 truncate text-xs text-slate-200">${escapeHtml(h.text)}</p>
+        </button>
+      `).join('');
+    }
+
+    function runLiveSeoAudit() {
+      const title = document.title || '';
+      const desc = document.querySelector('meta[name="description"]')?.content || '';
+      const canonical = document.querySelector('link[rel="canonical"]')?.href || '';
+      const robots = document.querySelector('meta[name="robots"]')?.content || '';
+      const ogTitle = document.querySelector('meta[property="og:title"]')?.content || '';
+      const twCard = document.querySelector('meta[name="twitter:card"]')?.content || '';
+      const ldRaw = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+      let ldValid = false;
+      try { JSON.parse(ldRaw); ldValid = true; } catch (_) {}
+
+      const checks = [
+        { label: 'HTML language attribute (lang="en")', pass: document.documentElement.lang === 'en' },
+        { label: 'Responsive viewport meta tag', pass: Boolean(document.querySelector('meta[name="viewport"]')) },
+        { label: `Title length 35–65 chars (${title.length} chars)`, pass: title.length >= 35 && title.length <= 65 },
+        { label: `Meta description 110–165 chars (${desc.length} chars)`, pass: desc.length >= 110 && desc.length <= 165 },
+        { label: 'HTTPS canonical URL defined', pass: canonical.startsWith('https://') },
+        { label: 'Indexable robots directive', pass: robots.includes('index') && robots.includes('follow') },
+        { label: 'Open Graph social metadata', pass: Boolean(ogTitle) },
+        { label: 'Twitter Card metadata', pass: Boolean(twCard) },
+        { label: 'Valid SoftwareApplication + BreadcrumbList JSON-LD', pass: ldValid },
+        { label: 'Single semantic H1 heading', pass: document.querySelectorAll('h1').length === 1 },
+        { label: 'Semantic landmarks (header, main, aside, footer)', pass: Boolean(document.querySelector('header') && document.querySelector('main') && document.querySelector('footer')) },
+        { label: 'Keyboard skip-to-content link', pass: Boolean(document.querySelector('a.skip-link')) }
+      ];
+
+      const passed = checks.filter(c => c.pass).length;
+      document.getElementById('seo-score-label').textContent = `${Math.round((passed / checks.length) * 100)} / 100`;
+      document.getElementById('seo-pass-badge').textContent = `${passed} / ${checks.length} Passed`;
+      document.getElementById('seo-checklist').innerHTML = checks.map(c => `
+        <li class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+          <span class="text-slate-200">${c.label}</span>
+          <span class="font-bold ${c.pass ? 'text-emerald-400' : 'text-rose-400'}">${c.pass ? 'PASS' : 'FAIL'}</span>
+        </li>
+      `).join('');
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Copied to clipboard');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.toggle('-translate-x-full', !open);
+      bd.classList.toggle('hidden', !open);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderSidebar();
+      renderMessages();
+      renderThread();
+
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        const isClosed = document.getElementById('sidebar').classList.contains('-translate-x-full');
+        toggleMobileSidebar(isClosed);
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', () => toggleMobileSidebar(false));
+
+      document.getElementById('sidebar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.ch-btn');
+        if (!btn) return;
+        state.activeChannelId = btn.dataset.chId;
+        state.activeThreadMsgId = null;
+        const ch = state.channels.find(c => c.id === state.activeChannelId);
+        if (ch) ch.unread = 0;
+        logWsFrame('OUT', 'channel:join', { channelId: state.activeChannelId });
+        saveState();
+        renderSidebar();
+        renderMessages();
+        renderThread();
+        toggleMobileSidebar(false);
+      });
+
+      document.getElementById('btn-filter-pinned').addEventListener('click', (e) => {
+        state.pinnedOnly = !state.pinnedOnly;
+        e.target.classList.toggle('border-amber-400', state.pinnedOnly);
+        e.target.classList.toggle('text-amber-300', state.pinnedOnly);
+        renderMessages();
+      });
+
+      document.getElementById('btn-attach-mock').addEventListener('click', () => {
+        const nextFile = MOCK_ATTACHMENTS[state.pendingAttachments.length % MOCK_ATTACHMENTS.length];
+        state.pendingAttachments.push(nextFile);
+        renderAttachments();
+      });
+
+      document.getElementById('attachment-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.rm-att-btn');
+        if (!btn) return;
+        state.pendingAttachments.splice(Number(btn.dataset.rmAtt), 1);
+        renderAttachments();
+      });
+
+      const msgInput = document.getElementById('message-input');
+      msgInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('composer-form').requestSubmit();
+        }
+      });
+
+      document.getElementById('composer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = msgInput.value.trim();
+        if (!text && !state.pendingAttachments.length) return;
+        const chId = state.activeChannelId;
+        const newMsg = {
+          id: 'm' + Date.now(),
+          author: 'Md. Ashrafuzzaman',
+          initials: 'MA',
+          role: 'Lead Dev',
+          time: currentTimeLabel(),
+          pinned: false,
+          text: text || 'Shared attachment',
+          attachments: [...state.pendingAttachments],
+          reactions: {},
+          replies: []
+        };
+        if (!state.messages[chId]) state.messages[chId] = [];
+        state.messages[chId].push(newMsg);
+        msgInput.value = '';
+        state.pendingAttachments = [];
+        renderAttachments();
+        logWsFrame('OUT', 'message:new', { channelId: chId, id: newMsg.id });
+        saveState();
+        renderMessages();
+        triggerSimulatedPeerReply(chId);
+      });
+
+      document.getElementById('messages-container').addEventListener('click', (e) => {
+        const reactBtn = e.target.closest('.react-btn');
+        if (reactBtn) {
+          const msg = (state.messages[state.activeChannelId] || []).find(m => m.id === reactBtn.dataset.reactMsg);
+          if (!msg) return;
+          const emoji = reactBtn.dataset.emoji;
+          msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
+          logWsFrame('OUT', 'reaction:toggle', { channelId: state.activeChannelId, msgId: msg.id, emoji });
+          saveState();
+          renderMessages();
+          return;
+        }
+        const pinBtn = e.target.closest('.pin-btn');
+        if (pinBtn) {
+          const msg = (state.messages[state.activeChannelId] || []).find(m => m.id === pinBtn.dataset.pinMsg);
+          if (!msg) return;
+          msg.pinned = !msg.pinned;
+          saveState();
+          renderMessages();
+          showToast(msg.pinned ? 'Message pinned' : 'Message unpinned');
+          return;
+        }
+        const threadBtn = e.target.closest('.thread-btn');
+        if (threadBtn) {
+          state.activeThreadMsgId = threadBtn.dataset.threadMsg;
+          renderThread();
+        }
+      });
+
+      document.getElementById('btn-close-thread').addEventListener('click', () => {
+        state.activeThreadMsgId = null;
+        renderThread();
+      });
+
+      document.getElementById('thread-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('thread-input');
+        const text = input.value.trim();
+        if (!text || !state.activeThreadMsgId) return;
+        const parent = (state.messages[state.activeChannelId] || []).find(m => m.id === state.activeThreadMsgId);
+        if (!parent) return;
+        parent.replies.push({
+          id: 'r' + Date.now(),
+          author: 'Md. Ashrafuzzaman',
+          initials: 'MA',
+          time: currentTimeLabel(),
+          text
+        });
+        input.value = '';
+        logWsFrame('OUT', 'thread:reply', { channelId: state.activeChannelId, parentId: parent.id });
+        saveState();
+        renderMessages();
+        renderThread();
+      });
+
+      // Global Search
+      const gSearch = document.getElementById('global-search');
+      const mSearch = document.getElementById('mobile-search');
+      gSearch.addEventListener('input', (e) => runSearch(e.target.value));
+      mSearch.addEventListener('input', (e) => {
+        gSearch.value = e.target.value;
+        runSearch(e.target.value);
+      });
+      document.getElementById('search-results').addEventListener('click', (e) => {
+        const btn = e.target.closest('.jump-btn');
+        if (!btn) return;
+        state.activeChannelId = btn.dataset.jumpCh;
+        state.pinnedOnly = false;
+        document.getElementById('search-results').classList.add('hidden');
+        gSearch.value = '';
+        renderSidebar();
+        renderMessages();
+        const target = document.getElementById(`msg-${btn.dataset.jumpMsg}`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // New Channel Modal
+      const chModal = document.getElementById('channel-modal');
+      const closeChModal = () => { chModal.classList.add('hidden'); chModal.classList.remove('flex'); };
+      document.getElementById('btn-new-channel').addEventListener('click', () => {
+        chModal.classList.remove('hidden');
+        chModal.classList.add('flex');
+        document.getElementById('new-channel-name').focus();
+      });
+      document.getElementById('btn-close-channel-modal').addEventListener('click', closeChModal);
+      document.getElementById('btn-cancel-channel').addEventListener('click', closeChModal);
+      document.getElementById('new-channel-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById('new-channel-name').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+        if (!rawName) return;
+        const topic = document.getElementById('new-channel-topic').value.trim() || 'Project discussion channel';
+        const id = rawName + '-' + Math.floor(Math.random() * 90 + 10);
+        state.channels.push({ id, name: rawName, type: 'channel', topic, members: 2, unread: 0 });
+        state.messages[id] = [];
+        state.activeChannelId = id;
+        document.getElementById('new-channel-name').value = '';
+        document.getElementById('new-channel-topic').value = '';
+        closeChModal();
+        saveState();
+        renderSidebar();
+        renderMessages();
+        showToast(`Created #${rawName}`);
+      });
+
+      // Reset Demo
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        const init = cloneInitial();
+        state.channels = init.channels;
+        state.messages = init.messages;
+        state.activeChannelId = 'general';
+        state.activeThreadMsgId = null;
+        saveState();
+        renderSidebar();
+        renderMessages();
+        renderThread();
+        showToast('Workspace reset to default channels');
+      });
+
+      // Server Modal
+      const serverModal = document.getElementById('server-modal');
+      document.getElementById('btn-open-server').addEventListener('click', () => {
+        renderServerCode();
+        serverModal.classList.remove('hidden');
+        serverModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-server').addEventListener('click', () => {
+        serverModal.classList.add('hidden');
+        serverModal.classList.remove('flex');
+      });
+      document.querySelectorAll('.code-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCodeTab = btn.dataset.codeTab;
+          document.querySelectorAll('.code-tab').forEach(b => {
+            b.className = b === btn
+              ? 'code-tab rounded-md bg-indigo-500/25 px-3 py-1 font-semibold text-indigo-200'
+              : 'code-tab rounded-md px-3 py-1 font-medium text-slate-400 hover:text-white';
+          });
+          renderServerCode();
+        });
+      });
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        copyText(document.getElementById('server-code-view').textContent);
+      });
+
+      // SEO Modal
+      const seoModal = document.getElementById('seo-modal');
+      document.getElementById('btn-open-seo').addEventListener('click', () => {
+        runLiveSeoAudit();
+        seoModal.classList.remove('hidden');
+        seoModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-seo').addEventListener('click', () => {
+        seoModal.classList.add('hidden');
+        seoModal.classList.remove('flex');
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          gSearch.focus();
+        } else if (e.key === 'Escape') {
+          document.getElementById('search-results').classList.add('hidden');
+          closeChModal();
+          serverModal.classList.add('hidden');
+          serverModal.classList.remove('flex');
+          seoModal.classList.add('hidden');
+          seoModal.classList.remove('flex');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StatBoard — Core Web Vitals &amp; Live Web Analytics Dashboard</title>
+  <meta name="description" content="Interactive Core Web Vitals and web analytics monitoring hub with live LCP, INP, and CLS diagnostics, real-time charts, and exportable performance reports.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Md. Ashrafuzzaman">
+  <link rel="canonical" href="https://mdtipu070.github.io/statboard/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StatBoard Analytics">
+  <meta property="og:title" content="StatBoard — Core Web Vitals &amp; Live Web Analytics Dashboard">
+  <meta property="og:description" content="Monitor live LCP, INP, CLS, TTFB, and traffic telemetry with interactive diagnostics and exportable JSON/CSV executive reports.">
+  <meta property="og:url" content="https://mdtipu070.github.io/statboard/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="StatBoard — Core Web Vitals &amp; Live Web Analytics Dashboard">
+  <meta name="twitter:description" content="Real-time Core Web Vitals observability, LCP/INP/CLS bottleneck simulator, and exportable performance reports.">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StatBoard",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web Browser",
+        "url": "https://mdtipu070.github.io/statboard/",
+        "description": "Interactive Analytics and Core Web Vitals monitoring dashboard featuring live Chart.js telemetry, LCP/INP/CLS diagnostic fix simulation, and exportable JSON/CSV reports.",
+        "author": {
+          "@type": "Person",
+          "name": "Md. Ashrafuzzaman",
+          "url": "https://mdtipu070.github.io/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Portfolio",
+            "item": "https://mdtipu070.github.io/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "StatBoard",
+            "item": "https://mdtipu070.github.io/statboard/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+    }
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(11, 17, 32, 0.95) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .pulse-dot {
+      animation: livePulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border-radius: 0 0 0.5rem 0;
+    }
+    .skip-link:focus {
+      left: 0;
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      .no-print { display: none !important; }
+      .glass-panel { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <a href="#main-content" class="skip-link">Skip to dashboard content</a>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md no-print">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold tracking-tight text-white">StatBoard</span>
+            <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">CWV Telemetry</span>
+          </div>
+          <p class="text-xs text-slate-400">Core Web Vitals &amp; Real-Time Performance Hub</p>
+        </div>
+      </div>
+
+      <nav aria-label="Dashboard actions" class="flex flex-wrap items-center gap-2">
+        <button id="btn-live-toggle" type="button" class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25">
+          <span id="live-dot" class="h-2 w-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          <span id="live-label">Live Stream: ON</span>
+        </button>
+        <button id="btn-open-seo" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/20">
+          <span>SEO 100/100</span>
+        </button>
+        <button id="btn-open-report" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400">
+          <span>Export Report</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- Hero Control Bar -->
+    <section aria-labelledby="dashboard-title" class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h1 id="dashboard-title" class="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+            Core Web Vitals &amp; Site Telemetry Monitor
+          </h1>
+          <p id="property-subtitle" class="mt-1 text-sm text-slate-400">
+            Tracking p75 field metrics, LCP/INP/CLS bottlenecks, and real-time conversion impact.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <label class="sr-only" for="select-property">Select monitored property</label>
+          <select id="select-property" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 focus:border-emerald-400 focus:outline-none">
+            <option value="portfolio">mdtipu070.github.io (Portfolio)</option>
+            <option value="smmatics">smmatics.com (Luxury Storefront)</option>
+            <option value="shopease">shopease.app (Commerce Engine)</option>
+            <option value="taskflow">taskflow.dev (Kanban SaaS)</option>
+          </select>
+
+          <div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs" role="group" aria-label="Device segment">
+            <button type="button" data-device="all" class="device-btn rounded-md bg-slate-700 px-2.5 py-1.5 font-semibold text-white">All</button>
+            <button type="button" data-device="mobile" class="device-btn rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">Mobile</button>
+            <button type="button" data-device="desktop" class="device-btn rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">Desktop</button>
+          </div>
+
+          <div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs" role="group" aria-label="Timeframe">
+            <button type="button" data-range="24h" class="range-btn rounded-md bg-emerald-500/20 px-2.5 py-1.5 font-semibold text-emerald-300">24h</button>
+            <button type="button" data-range="7d" class="range-btn rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">7d</button>
+            <button type="button" data-range="30d" class="range-btn rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">30d</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Web Vitals & Performance Summary Cards -->
+    <section aria-label="Core Web Vitals summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- LCP Card -->
+      <article class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">LCP (p75)</span>
+          <span id="badge-lcp" class="rounded-full px-2 py-0.5 text-[11px] font-semibold">Good</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="val-lcp" class="text-3xl font-extrabold text-white">1.42s</span>
+          <span id="delta-lcp" class="text-xs font-medium text-emerald-400">-0.18s</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Largest Contentful Paint · Target &le; 2.5s</p>
+        <div class="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-slate-800" aria-label="LCP distribution">
+          <div id="bar-lcp-good" class="bg-emerald-500 transition-all duration-300" style="width: 84%"></div>
+          <div id="bar-lcp-ni" class="bg-amber-400 transition-all duration-300" style="width: 11%"></div>
+          <div id="bar-lcp-poor" class="bg-rose-500 transition-all duration-300" style="width: 5%"></div>
+        </div>
+        <div id="dist-lcp" class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+          <span>84% Good</span><span>11% NI</span><span>5% Poor</span>
+        </div>
+      </article>
+
+      <!-- INP Card -->
+      <article class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">INP (p75)</span>
+          <span id="badge-inp" class="rounded-full px-2 py-0.5 text-[11px] font-semibold">Good</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="val-inp" class="text-3xl font-extrabold text-white">118ms</span>
+          <span id="delta-inp" class="text-xs font-medium text-emerald-400">-22ms</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Interaction to Next Paint · Target &le; 200ms</p>
+        <div class="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-slate-800" aria-label="INP distribution">
+          <div id="bar-inp-good" class="bg-emerald-500 transition-all duration-300" style="width: 88%"></div>
+          <div id="bar-inp-ni" class="bg-amber-400 transition-all duration-300" style="width: 9%"></div>
+          <div id="bar-inp-poor" class="bg-rose-500 transition-all duration-300" style="width: 3%"></div>
+        </div>
+        <div id="dist-inp" class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+          <span>88% Good</span><span>9% NI</span><span>3% Poor</span>
+        </div>
+      </article>
+
+      <!-- CLS Card -->
+      <article class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">CLS (p75)</span>
+          <span id="badge-cls" class="rounded-full px-2 py-0.5 text-[11px] font-semibold">Good</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="val-cls" class="text-3xl font-extrabold text-white">0.04</span>
+          <span id="delta-cls" class="text-xs font-medium text-emerald-400">-0.02</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">Cumulative Layout Shift · Target &le; 0.10</p>
+        <div class="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-slate-800" aria-label="CLS distribution">
+          <div id="bar-cls-good" class="bg-emerald-500 transition-all duration-300" style="width: 91%"></div>
+          <div id="bar-cls-ni" class="bg-amber-400 transition-all duration-300" style="width: 6%"></div>
+          <div id="bar-cls-poor" class="bg-rose-500 transition-all duration-300" style="width: 3%"></div>
+        </div>
+        <div id="dist-cls" class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+          <span>91% Good</span><span>6% NI</span><span>3% Poor</span>
+        </div>
+      </article>
+
+      <!-- Overall Performance & Auxiliary Metrics -->
+      <article class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Performance Score</span>
+          <span id="badge-cwv-pass" class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">CWV Passed</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="val-score" class="text-3xl font-extrabold text-emerald-400">96</span>
+          <span class="text-xs text-slate-400">/ 100</span>
+        </div>
+        <div class="mt-3 grid grid-cols-3 gap-2 border-t border-slate-800 pt-2.5 text-center">
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">TTFB</div>
+            <div id="val-ttfb" class="text-xs font-bold text-slate-100">210ms</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">FCP</div>
+            <div id="val-fcp" class="text-xs font-bold text-slate-100">0.85s</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-slate-400">Sessions</div>
+            <div id="val-sessions" class="text-xs font-bold text-cyan-300">14.2k</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Live Charts Grid -->
+    <section aria-label="Live telemetry charts" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div class="glass-panel rounded-2xl p-4 lg:col-span-2">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Real-Time Telemetry Stream</h2>
+            <p class="text-xs text-slate-400">Rolling p75 measurements with Google threshold reference line</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs no-print" role="group" aria-label="Chart metric selector">
+            <button type="button" data-metric="lcp" class="metric-tab rounded-md bg-emerald-500/20 px-2.5 py-1 font-semibold text-emerald-300">LCP</button>
+            <button type="button" data-metric="inp" class="metric-tab rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white">INP</button>
+            <button type="button" data-metric="cls" class="metric-tab rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white">CLS</button>
+            <button type="button" data-metric="sessions" class="metric-tab rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white">Traffic</button>
+          </div>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="trendChart" aria-label="Real-time telemetry line chart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="mb-3">
+          <h2 class="text-sm font-bold text-white">Route Experience Mix</h2>
+          <p class="text-xs text-slate-400">Session health across top landing pages</p>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="routeChart" aria-label="Route experience stacked bar chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagnostics & Optimization Simulator -->
+    <section aria-labelledby="diag-heading" class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 id="diag-heading" class="text-base font-bold text-white">LCP / INP / CLS Diagnostic Inspector</h2>
+          <p class="text-xs text-slate-400">Simulate fixes to preview real-time p75 recovery and Lighthouse score impact.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs" role="tablist" aria-label="Diagnostic category">
+            <button type="button" role="tab" data-diag="all" class="diag-tab rounded-md bg-slate-700 px-2.5 py-1.5 font-semibold text-white">All Issues</button>
+            <button type="button" role="tab" data-diag="lcp" class="diag-tab rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">LCP</button>
+            <button type="button" role="tab" data-diag="inp" class="diag-tab rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">INP</button>
+            <button type="button" role="tab" data-diag="cls" class="diag-tab rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white">CLS</button>
+          </div>
+          <button id="btn-reset-fixes" type="button" class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white">
+            Reset Fixes
+          </button>
+        </div>
+      </div>
+
+      <div id="diagnostics-list" class="mt-4 space-y-3"></div>
+    </section>
+
+    <!-- Page-Level Route Telemetry Table -->
+    <section aria-labelledby="routes-heading" class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="routes-heading" class="text-base font-bold text-white">Route-Level Core Web Vitals Breakdown</h2>
+          <p class="text-xs text-slate-400">Click export buttons to download raw CSV or JSON telemetry for stakeholders.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btn-export-csv" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300">
+            Download CSV
+          </button>
+          <button id="btn-export-json" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-500/50 hover:text-cyan-300">
+            Download JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] border-collapse text-left text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 pr-4 font-semibold">Route Path</th>
+              <th class="px-3 py-2.5 font-semibold">Sessions</th>
+              <th class="px-3 py-2.5 font-semibold">LCP (p75)</th>
+              <th class="px-3 py-2.5 font-semibold">INP (p75)</th>
+              <th class="px-3 py-2.5 font-semibold">CLS (p75)</th>
+              <th class="px-3 py-2.5 font-semibold">Bounce</th>
+              <th class="pl-3 py-2.5 text-right font-semibold">CWV Status</th>
+            </tr>
+          </thead>
+          <tbody id="routes-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-8 border-t border-slate-800/80 py-5 text-center text-xs text-slate-400 no-print">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
+      <span>StatBoard Analytics &middot; Built by <strong class="text-slate-200">Md. Ashrafuzzaman</strong></span>
+      <span>Telemetry Preview Mode · Sample field data &amp; live RUM beacon ready</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-emerald-300 opacity-0 shadow-xl transition-all duration-300"></div>
+
+  <!-- Live SEO 100/100 Audit Modal -->
+  <div id="seo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="seo-modal-title">
+    <div class="glass-panel max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="seo-modal-title" class="text-base font-bold text-white">Live 12-Point Technical SEO Audit</h2>
+          <p class="text-xs text-slate-400">Real-time DOM inspection of StatBoard's search-engine readiness</p>
+        </div>
+        <button id="btn-close-seo" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close SEO modal">&times;</button>
+      </div>
+      <div class="mt-4 flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
+        <div>
+          <div class="text-xs font-medium text-emerald-200">Verified Technical SEO Score</div>
+          <div id="seo-score-label" class="text-2xl font-extrabold text-emerald-400">100 / 100</div>
+        </div>
+        <span id="seo-pass-badge" class="rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold text-slate-950">12 / 12 Passed</span>
+      </div>
+      <ul id="seo-checklist" class="mt-4 space-y-2 text-xs"></ul>
+    </div>
+  </div>
+
+  <!-- Executive Report Export Modal -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="glass-panel max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 id="report-modal-title" class="text-base font-bold text-white">Exportable Executive Performance Report</h2>
+          <p class="text-xs text-slate-400">Copy Markdown summary, download JSON/CSV, or print PDF report</p>
+        </div>
+        <button id="btn-close-report" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close report modal">&times;</button>
+      </div>
+      <pre id="report-preview" class="mt-4 max-h-72 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-3.5 font-mono text-[11px] leading-relaxed text-slate-200"></pre>
+      <div class="mt-4 flex flex-wrap justify-end gap-2">
+        <button id="btn-copy-md" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300">Copy Markdown</button>
+        <button id="btn-modal-csv" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300">Download CSV</button>
+        <button id="btn-modal-json" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300">Download JSON</button>
+        <button id="btn-print-report" type="button" class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROPERTIES = {
+      portfolio: {
+        name: 'mdtipu070.github.io',
+        label: 'Portfolio Site',
+        base: { lcp: 1.42, inp: 112, cls: 0.03, ttfb: 185, fcp: 0.78, sessions: 14280 },
+        deltas: { lcp: '-0.18s', inp: '-19ms', cls: '-0.02' },
+        dist: { lcp: [88, 9, 3], inp: [91, 7, 2], cls: [94, 4, 2] },
+        routes: [
+          { path: '/', sessions: 6420, lcp: 1.31, inp: 98, cls: 0.02, bounce: '28%' },
+          { path: '/projects/shopforge-ai', sessions: 2890, lcp: 1.54, inp: 124, cls: 0.04, bounce: '31%' },
+          { path: '/projects/smmatics', sessions: 2640, lcp: 1.62, inp: 118, cls: 0.05, bounce: '26%' },
+          { path: '/projects/taskflow', sessions: 1380, lcp: 1.38, inp: 109, cls: 0.02, bounce: '29%' },
+          { path: '/contact', sessions: 950, lcp: 1.15, inp: 84, cls: 0.01, bounce: '22%' }
+        ],
+        diagnostics: [
+          {
+            id: 'port-lcp-1', metric: 'lcp', severity: 'medium',
+            title: 'Preload primary hero SVG & portrait asset',
+            selector: 'header img.hero-avatar',
+            detail: 'Hero image discovered late in CSS waterfall on cold mobile visits.',
+            impactLabel: '-0.24s LCP', delta: { lcp: -0.24, inp: 0, cls: 0 }
+          },
+          {
+            id: 'port-inp-1', metric: 'inp', severity: 'low',
+            title: 'Defer non-critical intersection animations',
+            selector: 'section.work-grid',
+            detail: 'Scroll reveal observer runs synchronous layout read during rapid swipe.',
+            impactLabel: '-18ms INP', delta: { lcp: 0, inp: -18, cls: 0 }
+          },
+          {
+            id: 'port-cls-1', metric: 'cls', severity: 'low',
+            title: 'Reserve explicit aspect-ratio on project thumbnails',
+            selector: '.project-card figure',
+            detail: 'Minor 0.015 shift before webfont swap completes on 3G throttling.',
+            impactLabel: '-0.015 CLS', delta: { lcp: 0, inp: 0, cls: -0.015 }
+          }
+        ]
+      },
+      smmatics: {
+        name: 'smmatics.com',
+        label: 'Luxury Lifestyle Storefront',
+        base: { lcp: 2.74, inp: 224, cls: 0.13, ttfb: 340, fcp: 1.42, sessions: 38940 },
+        deltas: { lcp: '+0.21s', inp: '+28ms', cls: '+0.03' },
+        dist: { lcp: [64, 24, 12], inp: [69, 21, 10], cls: [71, 19, 10] },
+        routes: [
+          { path: '/', sessions: 14820, lcp: 2.86, inp: 235, cls: 0.14, bounce: '37%' },
+          { path: '/collections/leather-jackets', sessions: 9120, lcp: 2.68, inp: 218, cls: 0.12, bounce: '32%' },
+          { path: '/collections/watches', sessions: 6840, lcp: 2.52, inp: 196, cls: 0.09, bounce: '29%' },
+          { path: '/product/italian-nappa-blazer', sessions: 5310, lcp: 2.91, inp: 242, cls: 0.15, bounce: '35%' },
+          { path: '/checkout', sessions: 2850, lcp: 1.94, inp: 168, cls: 0.04, bounce: '18%' }
+        ],
+        diagnostics: [
+          {
+            id: 'smm-lcp-1', metric: 'lcp', severity: 'high',
+            title: 'Convert hero flatlay banner to AVIF + fetchpriority="high"',
+            selector: 'section#hero img.hero-banner',
+            detail: 'Uncompressed 1.1 MB hero image blocks LCP past the 2.5s Good threshold on mobile.',
+            impactLabel: '-0.78s LCP', delta: { lcp: -0.78, inp: 0, cls: 0 }
+          },
+          {
+            id: 'smm-inp-1', metric: 'inp', severity: 'high',
+            title: 'Yield main thread during Quick View gallery hydration',
+            selector: 'button.quick-view-trigger',
+            detail: 'Synchronous DOM diffing on 16 luxury SKU cards creates a 224ms input delay.',
+            impactLabel: '-76ms INP', delta: { lcp: 0, inp: -76, cls: 0 }
+          },
+          {
+            id: 'smm-cls-1', metric: 'cls', severity: 'high',
+            title: 'Lock promo ribbon height and product card image dimensions',
+            selector: 'div.promo-banner, .sku-card img',
+            detail: 'Late-injected currency switcher banner pushes collection grid downward by 44px.',
+            impactLabel: '-0.08 CLS', delta: { lcp: 0, inp: 0, cls: -0.08 }
+          }
+        ]
+      },
+      shopease: {
+        name: 'shopease.app',
+        label: 'Full-Stack Commerce Engine',
+        base: { lcp: 2.18, inp: 176, cls: 0.08, ttfb: 295, fcp: 1.14, sessions: 26410 },
+        deltas: { lcp: '-0.12s', inp: '-14ms', cls: '-0.01' },
+        dist: { lcp: [76, 17, 7], inp: [79, 15, 6], cls: [83, 12, 5] },
+        routes: [
+          { path: '/store', sessions: 11240, lcp: 2.24, inp: 184, cls: 0.09, bounce: '33%' },
+          { path: '/cart', sessions: 5610, lcp: 1.88, inp: 152, cls: 0.05, bounce: '24%' },
+          { path: '/checkout/step-2', sessions: 4320, lcp: 2.05, inp: 179, cls: 0.06, bounce: '21%' },
+          { path: '/admin/inventory', sessions: 3180, lcp: 2.41, inp: 212, cls: 0.11, bounce: '14%' },
+          { path: '/api/docs', sessions: 2060, lcp: 1.49, inp: 108, cls: 0.02, bounce: '27%' }
+        ],
+        diagnostics: [
+          {
+            id: 'se-lcp-1', metric: 'lcp', severity: 'medium',
+            title: 'Enable HTTP/3 edge caching on product catalog API',
+            selector: 'main#catalog-grid',
+            detail: 'Origin TTFB spikes to 380ms on cold MongoDB aggregation queries.',
+            impactLabel: '-0.42s LCP', delta: { lcp: -0.42, inp: 0, cls: 0 }
+          },
+          {
+            id: 'se-inp-1', metric: 'inp', severity: 'medium',
+            title: 'Debounce admin SKU search and virtualize table rows',
+            selector: 'input#inventory-search',
+            detail: 'Filtering 500+ inventory items synchronously blocks keystroke paint.',
+            impactLabel: '-54ms INP', delta: { lcp: 0, inp: -54, cls: 0 }
+          },
+          {
+            id: 'se-cls-1', metric: 'cls', severity: 'low',
+            title: 'Reserve skeleton height for dynamic coupon banner',
+            selector: 'div#promo-slot',
+            detail: 'Checkout summary shifts slightly when EASE10 discount badge renders.',
+            impactLabel: '-0.04 CLS', delta: { lcp: 0, inp: 0, cls: -0.04 }
+          }
+        ]
+      },
+      taskflow: {
+        name: 'taskflow.dev',
+        label: 'Kanban Sprint Workspace',
+        base: { lcp: 1.68, inp: 144, cls: 0.05, ttfb: 220, fcp: 0.92, sessions: 19750 },
+        deltas: { lcp: '-0.09s', inp: '-11ms', cls: '-0.01' },
+        dist: { lcp: [85, 11, 4], inp: [84, 12, 4], cls: [90, 7, 3] },
+        routes: [
+          { path: '/board/sprint-42', sessions: 8920, lcp: 1.74, inp: 158, cls: 0.06, bounce: '16%' },
+          { path: '/backlog', sessions: 4860, lcp: 1.62, inp: 136, cls: 0.04, bounce: '19%' },
+          { path: '/analytics/velocity', sessions: 3120, lcp: 1.81, inp: 149, cls: 0.05, bounce: '21%' },
+          { path: '/settings/firebase', sessions: 1740, lcp: 1.39, inp: 112, cls: 0.02, bounce: '14%' },
+          { path: '/shortcuts', sessions: 1110, lcp: 1.18, inp: 92, cls: 0.01, bounce: '25%' }
+        ],
+        diagnostics: [
+          {
+            id: 'tf-lcp-1', metric: 'lcp', severity: 'low',
+            title: 'Inline critical Kanban column shell CSS',
+            selector: 'section#kanban-board',
+            detail: 'Waiting for full utility stylesheet adds 190ms before first board paint.',
+            impactLabel: '-0.22s LCP', delta: { lcp: -0.22, inp: 0, cls: 0 }
+          },
+          {
+            id: 'tf-inp-1', metric: 'inp', severity: 'medium',
+            title: 'Batch Firestore snapshot writes on card drop',
+            selector: '.kanban-card[draggable="true"]',
+            detail: 'Rapid drag-and-drop triggers two synchronous re-renders per drop.',
+            impactLabel: '-46ms INP', delta: { lcp: 0, inp: -46, cls: 0 }
+          },
+          {
+            id: 'tf-cls-1', metric: 'cls', severity: 'low',
+            title: 'Set min-height on sprint velocity progress header',
+            selector: 'div#velocity-bar',
+            detail: 'Header expands 14px when live Firebase sync badge mounts.',
+            impactLabel: '-0.025 CLS', delta: { lcp: 0, inp: 0, cls: -0.025 }
+          }
+        ]
+      }
+    };
+
+    const DEVICE_MULTIPLIER = {
+      all: { lcp: 1, inp: 1, cls: 1, sessions: 1 },
+      mobile: { lcp: 1.18, inp: 1.24, cls: 1.15, sessions: 0.62 },
+      desktop: { lcp: 0.82, inp: 0.78, cls: 0.85, sessions: 0.38 }
+    };
+
+    const RANGE_LABELS = {
+      '24h': ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', 'Now'],
+      '7d': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      '30d': ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6', 'Today']
+    };
+
+    const state = {
+      propertyId: 'portfolio',
+      device: 'all',
+      range: '24h',
+      chartMetric: 'lcp',
+      diagFilter: 'all',
+      liveStream: true,
+      appliedFixes: {},
+      series: [],
+      tickCount: 0
+    };
+
+    let trendChart = null;
+    let routeChart = null;
+    let liveTimer = null;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem('statboard_state_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.propertyId && PROPERTIES[parsed.propertyId]) state.propertyId = parsed.propertyId;
+        if (parsed.appliedFixes && typeof parsed.appliedFixes === 'object') state.appliedFixes = parsed.appliedFixes;
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('statboard_state_v1', JSON.stringify({
+          propertyId: state.propertyId,
+          appliedFixes: state.appliedFixes
+        }));
+      } catch (_) {}
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function getStatus(metric, value) {
+      if (metric === 'lcp') {
+        if (value <= 2.5) return { label: 'Good', cls: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30' };
+        if (value <= 4.0) return { label: 'Needs Improvement', cls: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30' };
+        return { label: 'Poor', cls: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30' };
+      }
+      if (metric === 'inp') {
+        if (value <= 200) return { label: 'Good', cls: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30' };
+        if (value <= 500) return { label: 'Needs Improvement', cls: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30' };
+        return { label: 'Poor', cls: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30' };
+      }
+      if (value <= 0.10) return { label: 'Good', cls: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30' };
+      if (value <= 0.25) return { label: 'Needs Improvement', cls: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30' };
+      return { label: 'Poor', cls: 'bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/30' };
+    }
+
+    function computeCurrentMetrics() {
+      const prop = PROPERTIES[state.propertyId];
+      const mult = DEVICE_MULTIPLIER[state.device];
+      let lcp = prop.base.lcp * mult.lcp;
+      let inp = prop.base.inp * mult.inp;
+      let cls = prop.base.cls * mult.cls;
+
+      prop.diagnostics.forEach(d => {
+        if (state.appliedFixes[d.id]) {
+          lcp += d.delta.lcp;
+          inp += d.delta.inp;
+          cls += d.delta.cls;
+        }
+      });
+
+      lcp = Math.max(0.65, Number(lcp.toFixed(2)));
+      inp = Math.max(48, Math.round(inp));
+      cls = Math.max(0.005, Number(cls.toFixed(3)));
+
+      const lcpScore = Math.max(0, Math.min(100, Math.round(108 - lcp * 14)));
+      const inpScore = Math.max(0, Math.min(100, Math.round(112 - inp * 0.16)));
+      const clsScore = Math.max(0, Math.min(100, Math.round(102 - cls * 180)));
+      const overall = Math.max(45, Math.min(100, Math.round(lcpScore * 0.4 + inpScore * 0.35 + clsScore * 0.25)));
+
+      const sessions = Math.round(prop.base.sessions * mult.sessions * (state.range === '24h' ? 0.16 : state.range === '7d' ? 1 : 4.2));
+      const cwvPassed = lcp <= 2.5 && inp <= 200 && cls <= 0.10;
+
+      const boost = prop.diagnostics.filter(d => state.appliedFixes[d.id]).length * 5;
+      const adjustDist = (arr) => {
+        const good = Math.min(97, arr[0] + boost);
+        const rem = 100 - good;
+        const ni = Math.round(rem * 0.68);
+        const poor = Math.max(0, rem - ni);
+        return [good, ni, poor];
+      };
+
+      return {
+        lcp, inp, cls, overall, sessions, cwvPassed,
+        ttfb: Math.round(prop.base.ttfb * mult.lcp),
+        fcp: Number((prop.base.fcp * mult.lcp).toFixed(2)),
+        dist: {
+          lcp: adjustDist(prop.dist.lcp),
+          inp: adjustDist(prop.dist.inp),
+          cls: adjustDist(prop.dist.cls)
+        }
+      };
+    }
+
+    function buildInitialSeries() {
+      const m = computeCurrentMetrics();
+      const labels = RANGE_LABELS[state.range];
+      state.series = labels.map((label, i) => {
+        const wave = Math.sin(i * 1.1) * 0.06;
+        return {
+          label,
+          lcp: Number(Math.max(0.6, m.lcp * (1 + wave)).toFixed(2)),
+          inp: Math.round(Math.max(40, m.inp * (1 + wave * 1.3))),
+          cls: Number(Math.max(0.005, m.cls * (1 + wave * 0.9)).toFixed(3)),
+          sessions: Math.round((m.sessions / labels.length) * (0.85 + (i % 3) * 0.14))
+        };
+      });
+    }
+
+    function renderSummaryCards() {
+      const prop = PROPERTIES[state.propertyId];
+      const m = computeCurrentMetrics();
+
+      document.getElementById('property-subtitle').textContent =
+        `Monitoring ${prop.name} (${prop.label}) · ${state.device.toUpperCase()} segment · Last ${state.range}`;
+
+      document.getElementById('val-lcp').textContent = `${m.lcp.toFixed(2)}s`;
+      document.getElementById('val-inp').textContent = `${m.inp}ms`;
+      document.getElementById('val-cls').textContent = m.cls.toFixed(3).replace(/0$/, '');
+      document.getElementById('val-score').textContent = m.overall;
+      document.getElementById('val-ttfb').textContent = `${m.ttfb}ms`;
+      document.getElementById('val-fcp').textContent = `${m.fcp}s`;
+      document.getElementById('val-sessions').textContent = m.sessions >= 1000 ? `${(m.sessions / 1000).toFixed(1)}k` : String(m.sessions);
+
+      document.getElementById('delta-lcp').textContent = prop.deltas.lcp;
+      document.getElementById('delta-inp').textContent = prop.deltas.inp;
+      document.getElementById('delta-cls').textContent = prop.deltas.cls;
+
+      ['lcp', 'inp', 'cls'].forEach(key => {
+        const st = getStatus(key, m[key]);
+        const badge = document.getElementById(`badge-${key}`);
+        badge.textContent = st.label;
+        badge.className = `rounded-full px-2 py-0.5 text-[11px] font-semibold ${st.cls}`;
+
+        const [g, ni, p] = m.dist[key];
+        document.getElementById(`bar-${key}-good`).style.width = `${g}%`;
+        document.getElementById(`bar-${key}-ni`).style.width = `${ni}%`;
+        document.getElementById(`bar-${key}-poor`).style.width = `${p}%`;
+        document.getElementById(`dist-${key}`).innerHTML = `<span>${g}% Good</span><span>${ni}% NI</span><span>${p}% Poor</span>`;
+      });
+
+      const passBadge = document.getElementById('badge-cwv-pass');
+      const scoreEl = document.getElementById('val-score');
+      if (m.cwvPassed) {
+        passBadge.textContent = 'CWV Passed';
+        passBadge.className = 'rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30';
+        scoreEl.className = 'text-3xl font-extrabold text-emerald-400';
+      } else {
+        passBadge.textContent = 'Action Needed';
+        passBadge.className = 'rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-500/30';
+        scoreEl.className = 'text-3xl font-extrabold text-amber-400';
+      }
+    }
+
+    function renderCharts() {
+      const metric = state.chartMetric;
+      const labels = state.series.map(s => s.label);
+      const dataPoints = state.series.map(s => s[metric]);
+      const thresholds = { lcp: 2.5, inp: 200, cls: 0.10, sessions: null };
+      const titles = { lcp: 'LCP (seconds)', inp: 'INP (ms)', cls: 'CLS (score)', sessions: 'Sessions' };
+      const colors = { lcp: '#10b981', inp: '#06b6d4', cls: '#a78bfa', sessions: '#38bdf8' };
+
+      const datasets = [{
+        label: titles[metric],
+        data: dataPoints,
+        borderColor: colors[metric],
+        backgroundColor: `${colors[metric]}22`,
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3.5,
+        pointHoverRadius: 5.5
+      }];
+
+      if (thresholds[metric] !== null) {
+        datasets.push({
+          label: `Good Threshold (${thresholds[metric]})`,
+          data: labels.map(() => thresholds[metric]),
+          borderColor: '#f59e0b',
+          borderDash: [6, 5],
+          borderWidth: 1.5,
+          pointRadius: 0,
+          fill: false
+        });
+      }
+
+      const ctx1 = document.getElementById('trendChart').getContext('2d');
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx1, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      const prop = PROPERTIES[state.propertyId];
+      const mult = DEVICE_MULTIPLIER[state.device];
+      const routeLabels = prop.routes.map(r => r.path.length > 18 ? r.path.slice(0, 17) + '…' : r.path);
+      const fixCount = prop.diagnostics.filter(d => state.appliedFixes[d.id]).length;
+      const goodData = prop.routes.map(r => Math.min(96, Math.max(52, Math.round(98 - r.lcp * mult.lcp * 10 + fixCount * 5))));
+      const niData = goodData.map(g => Math.round((100 - g) * 0.65));
+      const poorData = goodData.map((g, idx) => Math.max(0, 100 - g - niData[idx]));
+
+      const ctx2 = document.getElementById('routeChart').getContext('2d');
+      if (routeChart) routeChart.destroy();
+      routeChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: routeLabels,
+          datasets: [
+            { label: 'Good %', data: goodData, backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Needs Imp. %', data: niData, backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'Poor %', data: poorData, backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 10 } }
+          },
+          scales: {
+            x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+            y: { stacked: true, max: 100, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+    }
+
+    function renderDiagnostics() {
+      const prop = PROPERTIES[state.propertyId];
+      const container = document.getElementById('diagnostics-list');
+      const items = prop.diagnostics.filter(d => state.diagFilter === 'all' || d.metric === state.diagFilter);
+
+      container.innerHTML = items.map(d => {
+        const applied = Boolean(state.appliedFixes[d.id]);
+        const sevColor = d.severity === 'high'
+          ? 'bg-rose-500/15 text-rose-300 ring-rose-500/30'
+          : d.severity === 'medium'
+          ? 'bg-amber-500/15 text-amber-300 ring-amber-500/30'
+          : 'bg-cyan-500/15 text-cyan-300 ring-cyan-500/30';
+
+        return `
+          <div class="flex flex-col justify-between gap-3 rounded-xl border ${applied ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-slate-800 bg-slate-900/60'} p-3.5 sm:flex-row sm:items-center">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${sevColor} ring-1">${d.metric.toUpperCase()}</span>
+                <span class="text-sm font-semibold text-white">${d.title}</span>
+                <span class="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">${d.impactLabel}</span>
+              </div>
+              <p class="text-xs text-slate-400">${d.detail}</p>
+              <code class="inline-block rounded bg-slate-950 px-2 py-0.5 text-[11px] text-cyan-300">${d.selector}</code>
+            </div>
+            <button type="button" data-fix-id="${d.id}" class="fix-btn shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${applied ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
+              ${applied ? 'Fix Applied (Undo)' : 'Simulate Fix'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRoutesTable() {
+      const prop = PROPERTIES[state.propertyId];
+      const mult = DEVICE_MULTIPLIER[state.device];
+      const fixDelta = { lcp: 0, inp: 0, cls: 0 };
+      prop.diagnostics.forEach(d => {
+        if (state.appliedFixes[d.id]) {
+          fixDelta.lcp += d.delta.lcp;
+          fixDelta.inp += d.delta.inp;
+          fixDelta.cls += d.delta.cls;
+        }
+      });
+
+      const tbody = document.getElementById('routes-tbody');
+      tbody.innerHTML = prop.routes.map(r => {
+        const lcp = Math.max(0.65, Number((r.lcp * mult.lcp + fixDelta.lcp).toFixed(2)));
+        const inp = Math.max(48, Math.round(r.inp * mult.inp + fixDelta.inp));
+        const cls = Math.max(0.005, Number((r.cls * mult.cls + fixDelta.cls).toFixed(3)));
+        const pass = lcp <= 2.5 && inp <= 200 && cls <= 0.10;
+        const sessions = Math.round(r.sessions * mult.sessions);
+
+        return `
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-2.5 pr-4 font-mono font-medium text-cyan-300">${r.path}</td>
+            <td class="px-3 py-2.5 text-slate-200">${sessions.toLocaleString()}</td>
+            <td class="px-3 py-2.5 font-semibold ${lcp <= 2.5 ? 'text-emerald-300' : 'text-amber-300'}">${lcp.toFixed(2)}s</td>
+            <td class="px-3 py-2.5 font-semibold ${inp <= 200 ? 'text-emerald-300' : 'text-amber-300'}">${inp}ms</td>
+            <td class="px-3 py-2.5 font-semibold ${cls <= 0.10 ? 'text-emerald-300' : 'text-amber-300'}">${cls.toFixed(3).replace(/0$/, '')}</td>
+            <td class="px-3 py-2.5 text-slate-300">${r.bounce}</td>
+            <td class="pl-3 py-2.5 text-right">
+              <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${pass ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                ${pass ? 'Passed' : 'Optimize'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      buildInitialSeries();
+      renderSummaryCards();
+      renderCharts();
+      renderDiagnostics();
+      renderRoutesTable();
+    }
+
+    function startLiveStream() {
+      clearInterval(liveTimer);
+      if (!state.liveStream) return;
+      liveTimer = setInterval(() => {
+        state.tickCount += 1;
+        const m = computeCurrentMetrics();
+        const jitter = (Math.random() - 0.5) * 0.08;
+        const nextLabel = `T+${state.tickCount * 3}s`;
+        state.series.shift();
+        state.series.push({
+          label: nextLabel,
+          lcp: Number(Math.max(0.6, m.lcp * (1 + jitter)).toFixed(2)),
+          inp: Math.round(Math.max(40, m.inp * (1 + jitter * 1.2))),
+          cls: Number(Math.max(0.005, m.cls * (1 + jitter * 0.8)).toFixed(3)),
+          sessions: Math.max(20, Math.round((m.sessions / 7) * (0.9 + Math.random() * 0.25)))
+        });
+        if (trendChart) {
+          trendChart.data.labels = state.series.map(s => s.label);
+          trendChart.data.datasets[0].data = state.series.map(s => s[state.chartMetric]);
+          if (trendChart.data.datasets[1]) {
+            const thresh = trendChart.data.datasets[1].data[0];
+            trendChart.data.datasets[1].data = state.series.map(() => thresh);
+          }
+          trendChart.update('none');
+        }
+      }, 3000);
+    }
+
+    function buildExportPayload() {
+      const prop = PROPERTIES[state.propertyId];
+      const m = computeCurrentMetrics();
+      return {
+        generatedAt: new Date().toISOString(),
+        property: prop.name,
+        deviceSegment: state.device,
+        timeframe: state.range,
+        performanceScore: m.overall,
+        cwvPassed: m.cwvPassed,
+        coreWebVitalsP75: { lcpSeconds: m.lcp, inpMs: m.inp, clsScore: m.cls, ttfbMs: m.ttfb, fcpSeconds: m.fcp },
+        appliedFixes: prop.diagnostics.filter(d => state.appliedFixes[d.id]).map(d => d.title),
+        routes: prop.routes
+      };
+    }
+
+    function buildMarkdownReport() {
+      const p = buildExportPayload();
+      const fixes = p.appliedFixes.length ? p.appliedFixes.map(f => `- [x] ${f}`).join('\n') : '- None simulated yet';
+      return [
+        `# StatBoard Core Web Vitals Report — ${p.property}`,
+        `Generated: ${p.generatedAt} | Segment: ${p.deviceSegment.toUpperCase()} | Range: ${p.timeframe}`,
+        '',
+        `## Executive Summary`,
+        `- Performance Score: ${p.performanceScore}/100 (${p.cwvPassed ? 'CWV PASSED' : 'ACTION NEEDED'})`,
+        `- LCP (p75): ${p.coreWebVitalsP75.lcpSeconds}s (Target <= 2.5s)`,
+        `- INP (p75): ${p.coreWebVitalsP75.inpMs}ms (Target <= 200ms)`,
+        `- CLS (p75): ${p.coreWebVitalsP75.clsScore} (Target <= 0.10)`,
+        `- TTFB: ${p.coreWebVitalsP75.ttfbMs}ms | FCP: ${p.coreWebVitalsP75.fcpSeconds}s`,
+        '',
+        `## Simulated Optimizations`,
+        fixes
+      ].join('\n');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    function exportJSON() {
+      const payload = buildExportPayload();
+      downloadFile(`statboard-${state.propertyId}-cwv.json`, JSON.stringify(payload, null, 2), 'application/json');
+    }
+
+    function exportCSV() {
+      const prop = PROPERTIES[state.propertyId];
+      const rows = [['Route', 'Sessions', 'LCP_s', 'INP_ms', 'CLS', 'Bounce']];
+      prop.routes.forEach(r => rows.push([r.path, r.sessions, r.lcp, r.inp, r.cls, r.bounce]));
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadFile(`statboard-${state.propertyId}-routes.csv`, csv, 'text/csv');
+    }
+
+    function runLiveSeoAudit() {
+      const title = document.title || '';
+      const desc = document.querySelector('meta[name="description"]')?.content || '';
+      const canonical = document.querySelector('link[rel="canonical"]')?.href || '';
+      const robots = document.querySelector('meta[name="robots"]')?.content || '';
+      const ogTitle = document.querySelector('meta[property="og:title"]')?.content || '';
+      const twCard = document.querySelector('meta[name="twitter:card"]')?.content || '';
+      const ldJsonRaw = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+      let ldValid = false;
+      try { JSON.parse(ldJsonRaw); ldValid = true; } catch (_) {}
+
+      const checks = [
+        { label: 'HTML language attribute (lang="en")', pass: document.documentElement.lang === 'en' },
+        { label: 'Responsive viewport meta tag', pass: Boolean(document.querySelector('meta[name="viewport"]')) },
+        { label: `Title length 35–65 chars (${title.length} chars)`, pass: title.length >= 35 && title.length <= 65 },
+        { label: `Meta description 110–165 chars (${desc.length} chars)`, pass: desc.length >= 110 && desc.length <= 165 },
+        { label: 'HTTPS canonical URL defined', pass: canonical.startsWith('https://') },
+        { label: 'Indexable robots directive', pass: robots.includes('index') && robots.includes('follow') },
+        { label: 'Open Graph social metadata', pass: Boolean(ogTitle) },
+        { label: 'Twitter Card metadata', pass: Boolean(twCard) },
+        { label: 'Valid SoftwareApplication + BreadcrumbList JSON-LD', pass: ldValid },
+        { label: 'Single semantic H1 heading', pass: document.querySelectorAll('h1').length === 1 },
+        { label: 'Semantic landmarks (header, main, footer)', pass: Boolean(document.querySelector('header') && document.querySelector('main') && document.querySelector('footer')) },
+        { label: 'Keyboard skip-to-content link', pass: Boolean(document.querySelector('a.skip-link')) }
+      ];
+
+      const passed = checks.filter(c => c.pass).length;
+      const score = Math.round((passed / checks.length) * 100);
+      document.getElementById('seo-score-label').textContent = `${score} / 100`;
+      document.getElementById('seo-pass-badge').textContent = `${passed} / ${checks.length} Passed`;
+      document.getElementById('seo-checklist').innerHTML = checks.map(c => `
+        <li class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2">
+          <span class="text-slate-200">${c.label}</span>
+          <span class="font-bold ${c.pass ? 'text-emerald-400' : 'text-rose-400'}">${c.pass ? 'PASS' : 'FAIL'}</span>
+        </li>
+      `).join('');
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Markdown report copied')).catch(() => fallbackExec(text));
+      } else {
+        fallbackExec(text);
+      }
+    }
+
+    function fallbackExec(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Markdown report copied');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      document.getElementById('select-property').value = state.propertyId;
+      renderAll();
+      startLiveStream();
+
+      document.getElementById('select-property').addEventListener('change', (e) => {
+        state.propertyId = e.target.value;
+        saveState();
+        renderAll();
+        showToast(`Switched to ${PROPERTIES[state.propertyId].name}`);
+      });
+
+      document.querySelectorAll('.device-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.device = btn.dataset.device;
+          document.querySelectorAll('.device-btn').forEach(b => {
+            b.className = b === btn
+              ? 'device-btn rounded-md bg-slate-700 px-2.5 py-1.5 font-semibold text-white'
+              : 'device-btn rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white';
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.range = btn.dataset.range;
+          document.querySelectorAll('.range-btn').forEach(b => {
+            b.className = b === btn
+              ? 'range-btn rounded-md bg-emerald-500/20 px-2.5 py-1.5 font-semibold text-emerald-300'
+              : 'range-btn rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white';
+          });
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.metric-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chartMetric = btn.dataset.metric;
+          document.querySelectorAll('.metric-tab').forEach(b => {
+            b.className = b === btn
+              ? 'metric-tab rounded-md bg-emerald-500/20 px-2.5 py-1 font-semibold text-emerald-300'
+              : 'metric-tab rounded-md px-2.5 py-1 font-medium text-slate-400 hover:text-white';
+          });
+          renderCharts();
+        });
+      });
+
+      document.querySelectorAll('.diag-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.diagFilter = btn.dataset.diag;
+          document.querySelectorAll('.diag-tab').forEach(b => {
+            b.className = b === btn
+              ? 'diag-tab rounded-md bg-slate-700 px-2.5 py-1.5 font-semibold text-white'
+              : 'diag-tab rounded-md px-2.5 py-1.5 font-medium text-slate-400 hover:text-white';
+          });
+          renderDiagnostics();
+        });
+      });
+
+      document.getElementById('diagnostics-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.fix-btn');
+        if (!btn) return;
+        const id = btn.dataset.fixId;
+        state.appliedFixes[id] = !state.appliedFixes[id];
+        saveState();
+        renderAll();
+        showToast(state.appliedFixes[id] ? 'Optimization simulated — CWV updated' : 'Optimization reverted');
+      });
+
+      document.getElementById('btn-reset-fixes').addEventListener('click', () => {
+        const prop = PROPERTIES[state.propertyId];
+        prop.diagnostics.forEach(d => { delete state.appliedFixes[d.id]; });
+        saveState();
+        renderAll();
+        showToast('Simulated fixes reset');
+      });
+
+      document.getElementById('btn-live-toggle').addEventListener('click', () => {
+        state.liveStream = !state.liveStream;
+        document.getElementById('live-label').textContent = state.liveStream ? 'Live Stream: ON' : 'Live Stream: PAUSED';
+        const dot = document.getElementById('live-dot');
+        dot.classList.toggle('pulse-dot', state.liveStream);
+        dot.classList.toggle('bg-emerald-400', state.liveStream);
+        dot.classList.toggle('bg-slate-500', !state.liveStream);
+        startLiveStream();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+      document.getElementById('btn-modal-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-modal-json').addEventListener('click', exportJSON);
+
+      const seoModal = document.getElementById('seo-modal');
+      document.getElementById('btn-open-seo').addEventListener('click', () => {
+        runLiveSeoAudit();
+        seoModal.classList.remove('hidden');
+        seoModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-seo').addEventListener('click', () => {
+        seoModal.classList.add('hidden');
+        seoModal.classList.remove('flex');
+      });
+
+      const reportModal = document.getElementById('report-modal');
+      document.getElementById('btn-open-report').addEventListener('click', () => {
+        document.getElementById('report-preview').textContent = buildMarkdownReport();
+        reportModal.classList.remove('hidden');
+        reportModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-report').addEventListener('click', () => {
+        reportModal.classList.add('hidden');
+        reportModal.classList.remove('flex');
+      });
+      document.getElementById('btn-copy-md').addEventListener('click', () => copyTextFallback(buildMarkdownReport()));
+      document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          seoModal.classList.add('hidden');
+          seoModal.classList.remove('flex');
+          reportModal.classList.add('hidden');
+          reportModal.classList.remove('flex');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

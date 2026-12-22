@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Drag-and-Drop Kanban &amp; Firebase Sprint Workspace</title>
+  <meta name="description" content="TaskFlow is a fast drag-and-drop Kanban workspace for distributed engineering teams featuring sprint columns, filters, keyboard shortcuts, and Firebase sync." />
+  <meta name="keywords" content="TaskFlow, drag and drop Kanban, sprint board, keyboard shortcuts, Firebase Firestore sync, agile workspace, MD. ASHRAFUZZAMAN" />
+  <meta name="author" content="MD. ASHRAFUZZAMAN" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://mdtipu070.github.io/taskflow/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TaskFlow" />
+  <meta property="og:title" content="TaskFlow — Drag-and-Drop Kanban &amp; Firebase Sprint Workspace" />
+  <meta property="og:description" content="Keyboard-first drag-and-drop Kanban board with sprint columns, priority filters, velocity tracking, and Firebase Firestore real-time sync." />
+  <meta property="og:url" content="https://mdtipu070.github.io/taskflow/" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TaskFlow — Drag-and-Drop Kanban &amp; Firebase Sprint Workspace" />
+  <meta name="twitter:description" content="Organize distributed sprints with drag-and-drop columns, instant filters, keyboard shortcuts, and Firebase-ready cloud sync." />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "TaskFlow",
+        "applicationCategory": "ProjectManagementApplication",
+        "operatingSystem": "Web",
+        "url": "https://mdtipu070.github.io/taskflow/",
+        "description": "Drag-and-drop Kanban sprint workspace for remote teams with keyboard shortcuts, live filters, velocity tracking, and Firebase Firestore sync.",
+        "author": {
+          "@type": "Person",
+          "name": "MD. ASHRAFUZZAMAN",
+          "url": "https://mdtipu070.github.io/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Portfolio", "item": "https://mdtipu070.github.io/" },
+          { "@type": "ListItem", "position": 2, "name": "TaskFlow Kanban", "item": "https://mdtipu070.github.io/taskflow/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 5%, rgba(99, 102, 241, 0.16), transparent 40%),
+                  radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.12), transparent 36%),
+                  #070914;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .glass-col {
+      background: rgba(14, 18, 34, 0.85);
+      border: 1px solid rgba(129, 140, 248, 0.18);
+    }
+    .drop-active {
+      border-color: rgba(129, 140, 248, 0.85) !important;
+      background: rgba(99, 102, 241, 0.14) !important;
+      box-shadow: inset 0 0 24px rgba(99, 102, 241, 0.18);
+    }
+    .task-card {
+      background: rgba(20, 26, 48, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      cursor: grab;
+    }
+    .task-card:hover {
+      border-color: rgba(129, 140, 248, 0.55);
+    }
+    .task-card:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+  <a href="#kanban-board" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-indigo-500 focus:text-white focus:font-bold">
+    Skip to TaskFlow Kanban Board
+  </a>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 border-b border-indigo-400/15 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0" aria-hidden="true">
+          <i data-lucide="kanban" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="truncate">
+          <div class="font-extrabold tracking-tight text-white text-base leading-tight">TaskFlow</div>
+          <div class="text-[11px] text-indigo-300/85 truncate">Distributed Kanban &amp; Firebase Sync</div>
+        </div>
+      </div>
+
+      <nav aria-label="Workspace tools" class="hidden md:flex items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Firebase Ready
+        </span>
+        <button type="button" id="btnOpenSyncModal" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-indigo-200 border border-indigo-400/30 font-semibold transition">
+          Firebase &amp; SEO (100/100)
+        </button>
+        <a href="https://mdtipu070.github.io/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-semibold transition">
+          Portfolio
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnNewTask" class="px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>New Task</span>
+          <kbd class="hidden sm:inline px-1.5 py-0.5 text-[10px] rounded bg-indigo-700/80 text-indigo-100">N</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="kanban-board" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- Sprint Header & Progress Bar -->
+    <section aria-labelledby="sprint-h1" class="glass-col rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/35 font-semibold">Active Sprint</span>
+          <span class="text-slate-400">Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">N</kbd> New · <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">/</kbd> Search · <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">?</kbd> Sync &amp; SEO</span>
+        </div>
+        <h1 id="sprint-h1" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          TaskFlow — Sprint 14 Engineering Board
+        </h1>
+      </div>
+
+      <div class="w-full lg:w-80 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-300 font-semibold">Sprint Velocity Progress</span>
+          <span id="sprintPctLabel" class="font-bold text-emerald-300">0%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+          <div id="sprintBar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="pointsSummary">0 / 0 pts completed</span>
+          <span id="syncTimestamp" class="text-emerald-300/90">Synced locally</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Control Toolbar -->
+    <section aria-label="Task filters" class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative">
+          <label class="sr-only" for="searchTasks">Search tasks</label>
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchTasks" type="search" placeholder="Search tasks (press /)" class="bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 w-52" />
+        </div>
+
+        <label class="sr-only" for="filterPriority">Filter by priority</label>
+        <select id="filterPriority" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-400">
+          <option value="ALL">All Priorities</option>
+          <option value="Urgent">Urgent</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+
+        <label class="sr-only" for="filterAssignee">Filter by assignee</label>
+        <select id="filterAssignee" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-400">
+          <option value="ALL">All Assignees</option>
+          <option value="Ashrafuzzaman">Ashrafuzzaman</option>
+          <option value="Frontend">Frontend</option>
+          <option value="Backend">Backend</option>
+          <option value="SEO & QA">SEO &amp; QA</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <button type="button" id="btnExportJson" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-semibold transition">Export JSON</button>
+        <button type="button" id="btnResetBoard" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-semibold transition">Reset Demo</button>
+      </div>
+    </section>
+
+    <!-- 4-Column Drag-and-Drop Kanban Grid -->
+    <section aria-label="Sprint columns" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="boardColumns"></section>
+  </main>
+
+  <!-- Backdrop -->
+  <div id="backdrop" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden"></div>
+
+  <!-- Create / Edit Task Modal -->
+  <div id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-950 border border-indigo-400/35 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 id="taskModalTitle" class="text-base font-bold text-white">Create Sprint Task</h2>
+        <button type="button" id="btnCloseTaskModal" aria-label="Close modal" class="p-1.5 rounded-lg bg-slate-900 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="taskForm" class="p-5 space-y-3 text-xs">
+        <input id="fTitle" type="text" required placeholder="Task title (e.g., Implement Firestore offline cache)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-400" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="fCol" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="backlog">Backlog</option>
+            <option value="inprogress">In Progress</option>
+            <option value="review">Code Review</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="fPriority" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="Urgent">Urgent</option>
+            <option value="High" selected>High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="fAssignee" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="Ashrafuzzaman">Ashrafuzzaman</option>
+            <option value="Frontend">Frontend</option>
+            <option value="Backend">Backend</option>
+            <option value="SEO & QA">SEO &amp; QA</option>
+          </select>
+          <input id="fPoints" type="number" min="1" max="21" value="5" placeholder="Story points" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        </div>
+        <input id="fTag" type="text" placeholder="Tag (e.g., Firebase, UI, API, SEO)" value="Engineering" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold transition">Save to Board</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase Sync Layer & 100/100 SEO Modal -->
+  <div id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-slate-950 border border-indigo-400/35 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 id="syncModalTitle" class="text-base font-bold text-white">Firebase Sync Layer &amp; 100/100 Technical SEO</h2>
+        <button type="button" id="btnCloseSyncModal" aria-label="Close sync modal" class="p-1.5 rounded-lg bg-slate-900 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <strong class="text-emerald-300">Live Technical SEO Self-Audit</strong>
+            <span id="seoScoreLbl" class="font-extrabold text-emerald-300">100/100</span>
+          </div>
+          <div id="seoAuditGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <strong class="text-indigo-300">Firebase Firestore Real-Time Sync Adapter (firebase-sync.js)</strong>
+            <button type="button" id="btnCopyFb" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-200 font-semibold">Copy Code</button>
+          </div>
+          <pre id="fbCodeBox" class="text-[11px] leading-relaxed text-indigo-100 bg-black rounded-xl p-3.5 max-h-52 overflow-auto border border-slate-800"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-400/50 text-indigo-200 text-xs font-semibold shadow-2xl"></div>
+
+  <footer class="border-t border-slate-800/80 mt-8 py-6 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>&copy; 2026 TaskFlow Kanban · Built by <strong class="text-white">MD. ASHRAFUZZAMAN</strong></span>
+      <span>Drag-and-Drop · Keyboard-First · Firebase Firestore Ready</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const COLUMNS = [
+        { id: 'backlog', title: 'Backlog', dot: 'bg-slate-400' },
+        { id: 'inprogress', title: 'In Progress', dot: 'bg-indigo-400' },
+        { id: 'review', title: 'Code Review', dot: 'bg-amber-400' },
+        { id: 'done', title: 'Done', dot: 'bg-emerald-400' }
+      ];
+
+      const DEFAULT_TASKS = [
+        { id: 'TF-101', title: 'Configure Firestore onSnapshot real-time board sync', col: 'done', priority: 'High', assignee: 'Ashrafuzzaman', points: 8, tag: 'Firebase' },
+        { id: 'TF-102', title: 'Build keyboard-first navigation (N, /, ?, Esc)', col: 'done', priority: 'Medium', assignee: 'Frontend', points: 5, tag: 'UX' },
+        { id: 'TF-103', title: 'Optimize LCP & JSON-LD SoftwareApplication schema', col: 'review', priority: 'High', assignee: 'SEO & QA', points: 5, tag: 'SEO' },
+        { id: 'TF-104', title: 'Implement optimistic drag-and-drop column reordering', col: 'inprogress', priority: 'Urgent', assignee: 'Ashrafuzzaman', points: 8, tag: 'Core' },
+        { id: 'TF-105', title: 'Add role-based Firestore security rules for teams', col: 'inprogress', priority: 'High', assignee: 'Backend', points: 5, tag: 'Security' },
+        { id: 'TF-106', title: 'Export sprint snapshots to JSON & CSV reports', col: 'backlog', priority: 'Medium', assignee: 'Frontend', points: 3, tag: 'Export' },
+        { id: 'TF-107', title: 'Webhook notifications for Slack & WhatsApp standups', col: 'backlog', priority: 'Low', assignee: 'Backend', points: 5, tag: 'Automation' }
+      ];
+
+      const FIREBASE_ADAPTER_CODE = `import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc } from 'firebase/firestore';
+
+const app = initializeApp({
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID
+});
+
+export const db = getFirestore(app);
+
+export function subscribeBoard(sprintId, onUpdate) {
+  return onSnapshot(collection(db, 'sprints', sprintId, 'tasks'), (snap) => {
+    onUpdate(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+  });
+}
+
+export async function upsertTask(sprintId, task) {
+  await setDoc(doc(db, 'sprints', sprintId, 'tasks', task.id), task, { merge: true });
+}
+
+export async function removeTask(sprintId, taskId) {
+  await deleteDoc(doc(db, 'sprints', sprintId, 'tasks', taskId));
+}`;
+
+      let tasks = DEFAULT_TASKS.map((t) => ({ ...t }));
+      try {
+        const saved = JSON.parse(localStorage.getItem('taskflow_tasks_v1') || 'null');
+        if (Array.isArray(saved) && saved.length) tasks = saved;
+      } catch (_) {}
+
+      let draggedId = null;
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+      function persist() {
+        try { localStorage.setItem('taskflow_tasks_v1', JSON.stringify(tasks)); } catch (_) {}
+        $('#syncTimestamp').textContent = `Synced ${new Date().toTimeString().slice(0, 8)}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function priorityClass(p) {
+        if (p === 'Urgent') return 'bg-rose-500/20 text-rose-300 border-rose-400/40';
+        if (p === 'High') return 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+        if (p === 'Medium') return 'bg-sky-500/20 text-sky-300 border-sky-400/40';
+        return 'bg-slate-700/60 text-slate-300 border-slate-600';
+      }
+
+      function renderBoard() {
+        const q = $('#searchTasks').value.trim().toLowerCase();
+        const prio = $('#filterPriority').value;
+        const asg = $('#filterAssignee').value;
+
+        const filtered = tasks.filter((t) => {
+          if (prio !== 'ALL' && t.priority !== prio) return false;
+          if (asg !== 'ALL' && t.assignee !== asg) return false;
+          if (q && !`${t.title} ${t.id} ${t.tag} ${t.assignee}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        // Update velocity progress
+        const totalPts = tasks.reduce((s, t) => s + Number(t.points || 0), 0);
+        const donePts = tasks.filter((t) => t.col === 'done').reduce((s, t) => s + Number(t.points || 0), 0);
+        const pct = totalPts ? Math.round((donePts / totalPts) * 100) : 0;
+        $('#sprintPctLabel').textContent = `${pct}%`;
+        $('#sprintBar').style.width = `${pct}%`;
+        $('#pointsSummary').textContent = `${donePts} / ${totalPts} pts completed (${tasks.length} tasks)`;
+
+        $('#boardColumns').innerHTML = COLUMNS.map((col, colIdx) => {
+          const colTasks = filtered.filter((t) => t.col === col.id);
+          return `
+            <div data-drop-col="${col.id}" class="glass-col rounded-2xl p-3.5 flex flex-col gap-3 min-h-[420px] transition">
+              <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${col.dot}"></span>
+                  <h2 class="text-sm font-bold text-white">${col.title}</h2>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-800">${colTasks.length}</span>
+              </div>
+              <div class="space-y-2.5 flex-1">
+                ${colTasks.map((t) => `
+                  <article draggable="true" data-task-id="${t.id}" class="task-card rounded-xl p-3.5 space-y-2.5 transition">
+                    <div class="flex items-center justify-between gap-2 text-[10px]">
+                      <span class="font-mono text-indigo-300 font-semibold">${t.id}</span>
+                      <span class="px-2 py-0.5 rounded-full border font-semibold ${priorityClass(t.priority)}">${t.priority}</span>
+                    </div>
+                    <h3 class="text-xs sm:text-sm font-semibold text-white leading-snug">${t.title}</h3>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                      <span class="px-2 py-0.5 rounded bg-slate-900/90 text-slate-300 border border-slate-800">${t.tag}</span>
+                      <span>${t.assignee} · <strong class="text-indigo-300">${t.points}pt</strong></span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 text-[11px]">
+                      <div class="flex gap-1">
+                        ${colIdx > 0 ? `<button type="button" data-move="${t.id}" data-target="${COLUMNS[colIdx - 1].id}" class="move-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300">&larr;</button>` : ''}
+                        ${colIdx < COLUMNS.length - 1 ? `<button type="button" data-move="${t.id}" data-target="${COLUMNS[colIdx + 1].id}" class="move-btn px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-indigo-300">&rarr;</button>` : ''}
+                      </div>
+                      <button type="button" data-del="${t.id}" class="del-btn text-slate-500 hover:text-rose-400 transition" aria-label="Delete ${t.id}">Delete</button>
+                    </div>
+                  </article>
+                `).join('') || `<div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">Drop tasks here</div>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Drag & Drop Listeners
+        $$('.task-card').forEach((card) => {
+          card.addEventListener('dragstart', () => { draggedId = card.dataset.taskId; card.classList.add('opacity-50'); });
+          card.addEventListener('dragend', () => { draggedId = null; card.classList.remove('opacity-50'); $$('[data-drop-col]').forEach((c) => c.classList.remove('drop-active')); });
+        });
+
+        $$('[data-drop-col]').forEach((colEl) => {
+          colEl.addEventListener('dragover', (e) => { e.preventDefault(); colEl.classList.add('drop-active'); });
+          colEl.addEventListener('dragleave', () => colEl.classList.remove('drop-active'));
+          colEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            colEl.classList.remove('drop-active');
+            if (!draggedId) return;
+            const task = tasks.find((t) => t.id === draggedId);
+            if (task && task.col !== colEl.dataset.dropCol) {
+              task.col = colEl.dataset.dropCol;
+              persist();
+              renderBoard();
+              showToast(`Moved ${task.id} to ${colEl.dataset.dropCol}`);
+            }
+          });
+        });
+
+        $$('.move-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const task = tasks.find((t) => t.id === btn.dataset.move);
+            if (task) { task.col = btn.dataset.target; persist(); renderBoard(); showToast(`Moved ${task.id}`); }
+          });
+        });
+
+        $$('.del-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            tasks = tasks.filter((t) => t.id !== btn.dataset.del);
+            persist(); renderBoard(); showToast('Task deleted');
+          });
+        });
+      }
+
+      // ---------- MODALS & SHORTCUTS ----------
+      function closeModals() {
+        $('#backdrop').classList.add('hidden');
+        $('#taskModal').classList.add('hidden'); $('#taskModal').classList.remove('flex');
+        $('#syncModal').classList.add('hidden'); $('#syncModal').classList.remove('flex');
+      }
+      function openTaskModal() {
+        closeModals();
+        $('#backdrop').classList.remove('hidden');
+        $('#taskModal').classList.remove('hidden'); $('#taskModal').classList.add('flex');
+        $('#fTitle').focus();
+      }
+      function openSyncModal() {
+        closeModals();
+        const title = document.title.trim();
+        const desc = (document.querySelector('meta[name="description"]')?.content || '').trim();
+        const canonical = (document.querySelector('link[rel="canonical"]')?.href || '').trim();
+        const checks = [
+          ['lang="en"', document.documentElement.lang === 'en'],
+          ['Viewport', !!document.querySelector('meta[name="viewport"]')],
+          [`Title (${title.length}ch)`, title.length >= 35 && title.length <= 65],
+          [`Desc (${desc.length}ch)`, desc.length >= 110 && desc.length <= 165],
+          ['Canonical', canonical.startsWith('https://')],
+          ['JSON-LD', !!document.querySelector('script[type="application/ld+json"]')],
+          ['Open Graph', !!document.querySelector('meta[property="og:title"]')],
+          ['Twitter Card', !!document.querySelector('meta[name="twitter:card"]')],
+          ['Single H1', document.querySelectorAll('h1').length === 1]
+        ];
+        const passed = checks.filter((c) => c[1]).length;
+        $('#seoScoreLbl').textContent = `${Math.round((passed / checks.length) * 100)}/100`;
+        $('#seoAuditGrid').innerHTML = checks.map(([k, ok]) => `<div class="px-2.5 py-1.5 rounded-lg border flex justify-between ${ok ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/10 border-rose-400/30 text-rose-200'}"><span>${k}</span><strong>${ok ? 'PASS' : 'FIX'}</strong></div>`).join('');
+        $('#fbCodeBox').textContent = FIREBASE_ADAPTER_CODE;
+
+        $('#backdrop').classList.remove('hidden');
+        $('#syncModal').classList.remove('hidden'); $('#syncModal').classList.add('flex');
+      }
+
+      $('#btnNewTask').addEventListener('click', openTaskModal);
+      $('#btnOpenSyncModal').addEventListener('click', openSyncModal);
+      $('#btnCloseTaskModal').addEventListener('click', closeModals);
+      $('#btnCloseSyncModal').addEventListener('click', closeModals);
+      $('#backdrop').addEventListener('click', closeModals);
+
+      $('#taskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nextNum = 108 + tasks.length;
+        tasks.unshift({
+          id: `TF-${nextNum}`,
+          title: $('#fTitle').value.trim(),
+          col: $('#fCol').value,
+          priority: $('#fPriority').value,
+          assignee: $('#fAssignee').value,
+          points: Number($('#fPoints').value || 3),
+          tag: $('#fTag').value.trim() || 'Task'
+        });
+        e.target.reset();
+        persist(); renderBoard(); closeModals();
+        showToast(`Created task TF-${nextNum}`);
+      });
+
+      $('#searchTasks').addEventListener('input', renderBoard);
+      $('#filterPriority').addEventListener('change', renderBoard);
+      $('#filterAssignee').addEventListener('change', renderBoard);
+
+      $('#btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'taskflow-sprint14.json';
+        a.click();
+        showToast('Exported taskflow-sprint14.json');
+      });
+
+      $('#btnResetBoard').addEventListener('click', () => {
+        tasks = DEFAULT_TASKS.map((t) => ({ ...t }));
+        persist(); renderBoard();
+        showToast('Demo sprint restored');
+      });
+
+      $('#btnCopyFb').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(FIREBASE_ADAPTER_CODE).then(() => showToast('firebase-sync.js copied!'));
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (e.key === 'Escape') { closeModals(); return; }
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openTaskModal(); }
+        if (e.key === '/') { e.preventDefault(); $('#searchTasks').focus(); }
+        if (e.key === '?') { e.preventDefault(); openSyncModal(); }
+      });
+
+      renderBoard();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase — Full-Stack Commerce Engine &amp; Node.js REST API</title>
+  <meta name="description" content="ShopEase is a full-stack e-commerce engine with persistent cart, 3-step checkout, real-time admin inventory CRUD, Stripe webhooks, and a Node.js MongoDB REST API." />
+  <meta name="keywords" content="ShopEase, full-stack e-commerce, Node.js MongoDB REST API, persistent cart, multi-step checkout, admin inventory manager, MD. ASHRAFUZZAMAN" />
+  <meta name="author" content="MD. ASHRAFUZZAMAN" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://mdtipu070.github.io/shopease/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ShopEase" />
+  <meta property="og:title" content="ShopEase — Full-Stack Commerce Engine &amp; Node.js REST API" />
+  <meta property="og:description" content="Modular React-style storefront, persistent cart, 3-step checkout, real-time admin inventory CRUD, and Node.js + MongoDB REST API." />
+  <meta property="og:url" content="https://mdtipu070.github.io/shopease/" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ShopEase — Full-Stack Commerce Engine &amp; Node.js REST API" />
+  <meta name="twitter:description" content="Test persistent cart state, 3-step checkout, live admin inventory management, and Node.js/MongoDB REST API endpoints." />
+
+  <!-- JSON-LD Structured Data: WebApplication + Organization + BreadcrumbList -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ShopEase",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://mdtipu070.github.io/shopease/",
+        "description": "Full-stack commerce engine with persistent cart, multi-step checkout, real-time admin inventory manager, payment webhooks, and Node.js/MongoDB REST API.",
+        "author": {
+          "@type": "Person",
+          "name": "MD. ASHRAFUZZAMAN",
+          "url": "https://mdtipu070.github.io/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Portfolio",
+            "item": "https://mdtipu070.github.io/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "ShopEase Commerce Engine",
+            "item": "https://mdtipu070.github.io/shopease/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.14), transparent 38%),
+                  radial-gradient(circle at 90% 15%, rgba(99, 102, 241, 0.14), transparent 40%),
+                  #060913;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel-card {
+      background: rgba(13, 19, 34, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(10px);
+    }
+    .nav-tab[aria-selected="true"] {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(99, 102, 241, 0.22));
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #ffffff;
+    }
+    .drawer { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .drawer-closed { transform: translateX(100%); }
+    .drawer-open { transform: translateX(0); }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+  <a href="#main-app" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-emerald-400 focus:text-slate-950 focus:font-bold">
+    Skip to ShopEase Commerce Engine
+  </a>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0" aria-hidden="true">
+          <i data-lucide="shopping-cart" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div class="truncate">
+          <div class="font-extrabold tracking-tight text-white text-base leading-tight">ShopEase</div>
+          <div class="text-[11px] text-emerald-300/85 truncate">Full-Stack Commerce Engine</div>
+        </div>
+      </div>
+
+      <nav aria-label="Workspace views" class="hidden md:flex items-center gap-1.5">
+        <button type="button" data-view="store" aria-selected="true" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 border border-transparent hover:text-white transition">Storefront</button>
+        <button type="button" data-view="admin" aria-selected="false" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 border border-transparent hover:text-white transition">Admin Inventory</button>
+        <button type="button" data-view="api" aria-selected="false" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 border border-transparent hover:text-white transition">Node.js / MongoDB API</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+          SEO 100/100
+        </span>
+        <button type="button" id="btnOpenCart" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>Cart</span>
+          <span id="cartBadge" class="px-1.5 py-0.5 rounded-full bg-slate-950 text-emerald-300 text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="md:hidden border-t border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+      <button type="button" data-view="store" aria-selected="true" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 border border-transparent">Storefront</button>
+      <button type="button" data-view="admin" aria-selected="false" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 border border-transparent">Admin Inventory</button>
+      <button type="button" data-view="api" aria-selected="false" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 border border-transparent">Node / Mongo API</button>
+    </div>
+  </header>
+
+  <main id="main-app" class="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- Hero Summary Strip -->
+    <section aria-labelledby="hero-h1" class="panel-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div class="space-y-2 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          Node.js · Express · MongoDB · Persistent Cart · 3-Step Checkout
+        </div>
+        <h1 id="hero-h1" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          ShopEase — Full-Stack E-Commerce Engine
+        </h1>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Browse the storefront, manage a persistent cart (promo code <strong class="text-emerald-300">EASE10</strong>), complete the 3-step checkout with automatic stock deduction, manage SKUs in real time via the Admin Inventory panel, and test the Node.js / MongoDB REST API.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0 lg:w-80">
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Live Revenue</div>
+          <div id="kpiRevenue" class="text-lg font-extrabold text-emerald-300 mt-0.5">$4,820</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Orders</div>
+          <div id="kpiOrders" class="text-lg font-extrabold text-indigo-300 mt-0.5">38</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Active SKUs</div>
+          <div id="kpiSkus" class="text-lg font-extrabold text-sky-300 mt-0.5">6</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Tech SEO</div>
+          <div id="kpiSeo" class="text-lg font-extrabold text-emerald-300 mt-0.5">100/100</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: STOREFRONT -->
+    <section id="view-store" data-section="store" aria-labelledby="store-heading" class="space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" id="catBar" role="group" aria-label="Product categories">
+          <h2 id="store-heading" class="sr-only">ShopEase Product Catalog</h2>
+          <button type="button" data-cat="All" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-400 text-slate-950 transition">All Products</button>
+          <button type="button" data-cat="Audio" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition">Audio</button>
+          <button type="button" data-cat="Workspace" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition">Workspace</button>
+          <button type="button" data-cat="Wearables" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition">Wearables</button>
+          <button type="button" data-cat="Accessories" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition">Accessories</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="sr-only" for="storeSearch">Search catalog</label>
+          <input id="storeSearch" type="search" placeholder="Search SKU or product..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+          <label class="sr-only" for="storeSort">Sort catalog</label>
+          <select id="storeSort" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 2: ADMIN INVENTORY MANAGER -->
+    <section id="view-admin" data-section="admin" aria-labelledby="admin-heading" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Add Product Form -->
+        <div class="lg:col-span-4 panel-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 id="admin-heading" class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="package-plus" class="w-4 h-4 text-emerald-400"></i>
+              Add New SKU to MongoDB
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">New products sync immediately to the live Storefront &amp; REST API.</p>
+          </div>
+          <form id="addSkuForm" class="space-y-3 text-xs">
+            <input id="newName" type="text" required placeholder="Product Name (e.g., Mechanical Keyboard Pro)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="newSku" type="text" required placeholder="SKU (e.g., SE-KB-09)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono uppercase focus:outline-none focus:border-emerald-400" />
+              <select id="newCat" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                <option value="Audio">Audio</option>
+                <option value="Workspace">Workspace</option>
+                <option value="Wearables">Wearables</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="newPrice" type="number" min="1" step="0.01" required placeholder="Price (USD)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
+              <input id="newStock" type="number" min="0" required placeholder="Initial Stock" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold transition">
+              Create Product (POST /api/products)
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Inventory Stock Distribution</h3>
+            <div class="relative h-48">
+              <canvas id="adminStockChart" aria-label="Inventory stock levels by SKU"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory CRUD Table + Recent Orders -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="panel-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Live Inventory Table (CRUD)</h3>
+              <span id="lowStockBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">0 low stock</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 pr-3">Product / SKU</th>
+                    <th class="py-2 pr-3">Category</th>
+                    <th class="py-2 pr-3">Price</th>
+                    <th class="py-2 pr-3">Stock</th>
+                    <th class="py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody" class="divide-y divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="receipt" class="w-4 h-4 text-indigo-400"></i>
+              Recent Orders &amp; Payment Webhooks
+            </h3>
+            <div id="ordersFeed" class="space-y-2 max-h-44 overflow-y-auto text-xs font-mono"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: NODE.JS / MONGODB REST API + 100/100 SEO -->
+    <section id="view-api" data-section="api" aria-labelledby="api-heading" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 panel-card rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="api-heading" class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
+              Node.js / Express / MongoDB Backend
+            </h2>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-file="server.js" class="code-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">server.js</button>
+              <button type="button" data-file="Product.js" class="code-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">Product.js</button>
+              <button type="button" data-file="Order.js" class="code-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">Order.js</button>
+              <button type="button" id="btnCopyCode" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40">Copy</button>
+            </div>
+          </div>
+          <pre id="codeViewer" class="text-[11.5px] leading-relaxed text-emerald-100 bg-slate-950 rounded-xl p-4 max-h-[420px] overflow-auto border border-slate-800"></pre>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="panel-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white">Live REST API Endpoint Tester</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" data-ep="get_products" class="ep-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left"><span class="text-sky-300 font-mono font-bold">GET</span> /api/products</button>
+              <button type="button" data-ep="post_order" class="ep-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left"><span class="text-emerald-300 font-mono font-bold">POST</span> /api/orders</button>
+              <button type="button" data-ep="webhook" class="ep-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left"><span class="text-indigo-300 font-mono font-bold">POST</span> /webhooks/stripe</button>
+              <button type="button" data-ep="health" class="ep-btn p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left"><span class="text-sky-300 font-mono font-bold">GET</span> /api/health</button>
+            </div>
+            <pre id="apiConsole" class="text-[11px] leading-relaxed text-sky-200 bg-slate-950 rounded-xl p-3.5 max-h-48 overflow-auto border border-slate-800"></pre>
+          </div>
+
+          <div class="panel-card rounded-2xl p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Live Technical SEO Self-Audit</h3>
+              <span id="seoBadge" class="text-xs font-extrabold text-emerald-300">100/100</span>
+            </div>
+            <div id="seoGrid" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Overlay -->
+  <div id="backdrop" class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm hidden"></div>
+
+  <!-- Persistent Cart Drawer -->
+  <aside id="cartDrawer" aria-label="Shopping cart" class="drawer drawer-closed fixed top-0 right-0 z-50 h-full w-full max-w-md bg-slate-950 border-l border-slate-800 flex flex-col shadow-2xl">
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <h2 class="text-base font-bold text-white">Persistent Cart</h2>
+      <button type="button" id="btnCloseCart" aria-label="Close cart" class="p-1.5 rounded-lg bg-slate-900 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="cartList" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-slate-800 space-y-3">
+      <div class="flex gap-2">
+        <label class="sr-only" for="promoCode">Promo code</label>
+        <input id="promoCode" type="text" placeholder="Promo code (EASE10)" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-emerald-400" />
+        <button type="button" id="btnPromo" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold">Apply</button>
+      </div>
+      <div class="space-y-1 text-xs">
+        <div class="flex justify-between text-slate-400"><span>Subtotal</span><span id="sumSub">$0.00</span></div>
+        <div id="rowDisc" class="hidden flex justify-between text-emerald-300"><span>Promo EASE10 (10%)</span><span id="sumDisc">-$0.00</span></div>
+        <div class="flex justify-between text-slate-400"><span>Estimated Tax (5%)</span><span id="sumTax">$0.00</span></div>
+        <div class="flex justify-between text-sm font-bold text-white pt-1.5 border-t border-slate-800"><span>Total</span><span id="sumTot" class="text-emerald-300">$0.00</span></div>
+      </div>
+      <button type="button" id="btnStartCheckout" class="w-full py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition">
+        Start 3-Step Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- 3-Step Checkout Modal -->
+  <div id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="chkTitle" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 id="chkTitle" class="text-base font-bold text-white">ShopEase 3-Step Checkout</h2>
+          <p id="chkStepLabel" class="text-xs text-emerald-300">Step 1 of 3 · Shipping Details</p>
+        </div>
+        <button type="button" id="btnCloseCheckout" aria-label="Close checkout" class="p-1.5 rounded-lg bg-slate-900 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <!-- Step 1 -->
+        <div id="step1" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="chkName" type="text" value="Md. Ashrafuzzaman" placeholder="Full Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <input id="chkEmail" type="email" value="mdtipu070@gmail.com" placeholder="Email" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <input id="chkAddr" type="text" value="Sonadanga, Khulna, Bangladesh" placeholder="Address" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer">
+              <input type="radio" name="shipMode" value="0" checked class="accent-emerald-400" /> Standard (Free)
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer">
+              <input type="radio" name="shipMode" value="14" class="accent-emerald-400" /> Express (+$14)
+            </label>
+          </div>
+          <button type="button" id="btnToStep2" class="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold">Continue to Payment &rarr;</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step2" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-300">Sandbox Payment Gateway</span>
+            <button type="button" id="btnAutoCard" class="text-emerald-300 hover:underline font-semibold">Auto-Fill Test Card</button>
+          </div>
+          <input id="chkCard" type="text" placeholder="4242 4242 4242 4242" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="chkExp" type="text" placeholder="12/28" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+            <input id="chkCvc" type="text" placeholder="424" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnBackStep1" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-semibold">&larr; Back</button>
+            <button type="button" id="btnPlaceOrder" class="flex-1 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold">Authorize Payment &amp; Deduct Stock</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="step3" class="hidden space-y-3 text-center">
+          <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/40 p-4 space-y-1">
+            <div class="text-base font-extrabold text-emerald-300">Order Confirmed &amp; Stock Synced!</div>
+            <div id="chkOrderSummary" class="text-xs text-slate-200 font-mono"></div>
+          </div>
+          <button type="button" id="btnFinishCheckout" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-400/50 text-emerald-200 text-xs font-semibold shadow-2xl"></div>
+
+  <footer class="border-t border-slate-800/80 mt-10 py-6 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>&copy; 2026 ShopEase Commerce Engine · Built by <strong class="text-white">MD. ASHRAFUZZAMAN</strong></span>
+      <a href="https://mdtipu070.github.io/" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline">Back to Portfolio</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const DEFAULT_PRODUCTS = [
+        { id: 'p1', sku: 'SE-AUD-01', name: 'Pulse ANC Studio Headphones', category: 'Audio', price: 149, stock: 24, rating: 4.9, color: 'from-emerald-500/25 to-slate-900', icon: 'headphones' },
+        { id: 'p2', sku: 'SE-WRK-02', name: 'ErgoDock Thunderbolt Hub', category: 'Workspace', price: 119, stock: 16, rating: 4.8, color: 'from-indigo-500/25 to-slate-900', icon: 'laptop' },
+        { id: 'p3', sku: 'SE-WRB-03', name: 'AeroFit Titanium Smart Band', category: 'Wearables', price: 89, stock: 5, rating: 4.9, color: 'from-sky-500/25 to-slate-900', icon: 'watch' },
+        { id: 'p4', sku: 'SE-WRK-04', name: 'KeyCraft Wireless Tactile 75%', category: 'Workspace', price: 135, stock: 19, rating: 5.0, color: 'from-violet-500/25 to-slate-900', icon: 'keyboard' },
+        { id: 'p5', sku: 'SE-ACC-05', name: 'MagCharge 3-in-1 Travel Pad', category: 'Accessories', price: 64, stock: 31, rating: 4.8, color: 'from-amber-500/20 to-slate-900', icon: 'battery-charging' },
+        { id: 'p6', sku: 'SE-AUD-06', name: 'ClearWave USB-C Studio Mic', category: 'Audio', price: 98, stock: 4, rating: 4.9, color: 'from-teal-500/25 to-slate-900', icon: 'mic' }
+      ];
+
+      const CODE_SNIPPETS = {
+        'server.js': `import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import Product from '${'./'}models/Product.js';
+import Order from '${'./'}models/Order.js';
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.get('/api/health', (_, res) => res.json({ status: 'ok', service: 'shopease-api' }));
+
+app.get('/api/products', async (req, res) => {
+  const filter = req.query.category ? { category: req.query.category } : {};
+  const products = await Product.find(filter).sort({ createdAt: -1 });
+  res.json(products);
+});
+
+app.post('/api/products', async (req, res) => {
+  const product = await Product.create(req.body);
+  res.status(201).json(product);
+});
+
+app.post('/api/orders', async (req, res) => {
+  const { customer, items, total } = req.body;
+  for (const item of items) {
+    const updated = await Product.findOneAndUpdate(
+      { sku: item.sku, stock: { $gte: item.qty } },
+      { $inc: { stock: -item.qty } },
+      { new: true }
+    );
+    if (!updated) return res.status(409).json({ error: \`Insufficient stock for \${item.sku}\` });
+  }
+  const order = await Order.create({ customer, items, total, status: 'paid' });
+  res.status(201).json(order);
+});
+
+app.post('/api/webhooks/stripe', (req, res) => {
+  res.json({ received: true, event: req.body?.type || 'payment_intent.succeeded' });
+});
+
+const PORT = process.env.PORT || 5000;
+mongoose.connect(process.env.MONGO_URI).then(() => app.listen(PORT));`,
+        'Product.js': `import mongoose from 'mongoose';
+
+const productSchema = new mongoose.Schema({
+  sku: { type: String, required: true, unique: true, index: true },
+  name: { type: String, required: true },
+  category: { type: String, required: true, index: true },
+  price: { type: Number, required: true, min: 0 },
+  stock: { type: Number, required: true, min: 0 },
+  rating: { type: Number, default: 4.9 }
+}, { timestamps: true });
+
+export default mongoose.model('Product', productSchema);`,
+        'Order.js': `import mongoose from 'mongoose';
+
+const orderSchema = new mongoose.Schema({
+  customer: { name: String, email: String, address: String },
+  items: [{ sku: String, name: String, qty: Number, price: Number }],
+  total: { type: Number, required: true },
+  status: { type: String, enum: ['pending', 'paid', 'shipped'], default: 'paid' }
+}, { timestamps: true });
+
+export default mongoose.model('Order', orderSchema);`
+      };
+
+      let state = {
+        view: 'store',
+        category: 'All',
+        search: '',
+        sort: 'featured',
+        products: DEFAULT_PRODUCTS.map((p) => ({ ...p })),
+        cart: [],
+        promo: false,
+        revenue: 4820,
+        ordersCount: 38,
+        orders: [
+          '[PAID] #SE-9041 · $268.00 · stripe.payment_intent.succeeded · 2 items deducted',
+          '[PAID] #SE-9040 · $149.00 · stripe.payment_intent.succeeded · 1x SE-AUD-01'
+        ]
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('shopease_cart_v1') || 'null');
+        if (saved && Array.isArray(saved.cart)) state.cart = saved.cart;
+      } catch (_) {}
+
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+      const saveCart = () => { try { localStorage.setItem('shopease_cart_v1', JSON.stringify({ cart: state.cart })); } catch (_) {} };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('#toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+      }
+
+      function copyText(txt, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast(`${label} copied!`)).catch(() => {});
+        }
+      }
+
+      // ---------- VIEWS ----------
+      function switchView(v) {
+        state.view = v;
+        $$('.nav-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'));
+        $$('[data-section]').forEach((sec) => sec.classList.toggle('hidden', sec.dataset.section !== v));
+        if (v === 'admin') { renderAdmin(); renderAdminChart(); }
+        if (v === 'api') { runSeoSelfAudit(); }
+      }
+      $$('.nav-tab').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+      // ---------- STOREFRONT ----------
+      function renderKpis() {
+        $('#kpiRevenue').textContent = `$${Math.round(state.revenue).toLocaleString()}`;
+        $('#kpiOrders').textContent = state.ordersCount;
+        $('#kpiSkus').textContent = state.products.length;
+        $('#cartBadge').textContent = state.cart.reduce((s, c) => s + c.qty, 0);
+      }
+
+      function renderCatalog() {
+        let list = state.products.filter((p) => {
+          if (state.category !== 'All' && p.category !== state.category) return false;
+          if (state.search && !`${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(state.search.toLowerCase())) return false;
+          return true;
+        });
+        if (state.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+        if (state.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+
+        $('#catalogGrid').innerHTML = list.map((p) => {
+          const out = p.stock <= 0;
+          const low = p.stock > 0 && p.stock <= 5;
+          return `
+            <article class="panel-card rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div class="h-36 bg-gradient-to-br ${p.color || 'from-emerald-500/20 to-slate-900'} p-5 flex items-center justify-between border-b border-slate-800/80">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-950/70 text-emerald-300 border border-emerald-400/30">${p.category}</span>
+                  <div class="font-mono text-[11px] text-slate-400 mt-2">${p.sku}</div>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-slate-950/70 border border-slate-700/80 flex items-center justify-center text-emerald-300">
+                  <i data-lucide="${p.icon || 'package'}" class="w-7 h-7"></i>
+                </div>
+              </div>
+              <div class="p-5 space-y-4">
+                <div>
+                  <h3 class="font-bold text-white text-base">${p.name}</h3>
+                  <div class="flex items-center justify-between text-xs mt-1">
+                    <span class="text-amber-300">★ ${p.rating.toFixed(1)}</span>
+                    <span class="${out ? 'text-rose-400' : low ? 'text-amber-300' : 'text-emerald-300'} font-semibold">
+                      ${out ? 'Out of stock' : `${p.stock} in stock`}
+                    </span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-xl font-extrabold text-white">$${p.price.toFixed(2)}</span>
+                  <button type="button" data-add="${p.id}" ${out ? 'disabled' : ''} class="add-cart-btn px-4 py-2 rounded-xl text-xs font-bold transition ${out ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'}">
+                    ${out ? 'Sold Out' : 'Add to Cart'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        $$('.add-cart-btn').forEach((b) => b.addEventListener('click', () => addToCart(b.dataset.add)));
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      $$('.cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          $$('.cat-btn').forEach((b) => {
+            const on = b.dataset.cat === state.category;
+            b.className = `cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-400/50'}`;
+          });
+          renderCatalog();
+        });
+      });
+      $('#storeSearch').addEventListener('input', (e) => { state.search = e.target.value.trim(); renderCatalog(); });
+      $('#storeSort').addEventListener('change', (e) => { state.sort = e.target.value; renderCatalog(); });
+
+      // ---------- CART & 3-STEP CHECKOUT ----------
+      function addToCart(id) {
+        const p = state.products.find((x) => x.id === id);
+        if (!p || p.stock <= 0) return;
+        const row = state.cart.find((c) => c.id === id);
+        if (row) {
+          if (row.qty < p.stock) row.qty += 1;
+          else { showToast('Max available stock reached'); return; }
+        } else {
+          state.cart.push({ id, qty: 1 });
+        }
+        saveCart(); renderKpis(); renderCart();
+        showToast(`Added ${p.name} to cart`);
+      }
+
+      function cartTotals(shipping = 0) {
+        const sub = state.cart.reduce((s, c) => {
+          const p = state.products.find((x) => x.id === c.id);
+          return s + (p ? p.price * c.qty : 0);
+        }, 0);
+        const disc = state.promo ? sub * 0.1 : 0;
+        const tax = (sub - disc) * 0.05;
+        return { sub, disc, tax, tot: sub - disc + tax + shipping };
+      }
+
+      function renderCart() {
+        const box = $('#cartList');
+        if (!state.cart.length) {
+          box.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">Your cart is empty. Add products from the Storefront.</div>`;
+        } else {
+          box.innerHTML = state.cart.map((c, idx) => {
+            const p = state.products.find((x) => x.id === c.id);
+            if (!p) return '';
+            return `
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${p.name}</div>
+                  <div class="text-[11px] text-slate-400 font-mono">${p.sku} · $${p.price.toFixed(2)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-dec="${idx}" class="w-6 h-6 rounded bg-slate-800 text-slate-200 text-xs">−</button>
+                  <span class="w-5 text-center text-xs font-bold text-white">${c.qty}</span>
+                  <button type="button" data-inc="${idx}" class="w-6 h-6 rounded bg-slate-800 text-slate-200 text-xs">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          $$('[data-dec]').forEach((b) => b.addEventListener('click', () => {
+            const i = Number(b.dataset.dec);
+            state.cart[i].qty -= 1;
+            if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
+            saveCart(); renderKpis(); renderCart();
+          }));
+          $$('[data-inc]').forEach((b) => b.addEventListener('click', () => {
+            const i = Number(b.dataset.inc);
+            const p = state.products.find((x) => x.id === state.cart[i].id);
+            if (p && state.cart[i].qty < p.stock) state.cart[i].qty += 1;
+            saveCart(); renderKpis(); renderCart();
+          }));
+        }
+        const { sub, disc, tax, tot } = cartTotals(0);
+        $('#sumSub').textContent = `$${sub.toFixed(2)}`;
+        $('#rowDisc').classList.toggle('hidden', !state.promo || sub === 0);
+        $('#sumDisc').textContent = `-$${disc.toFixed(2)}`;
+        $('#sumTax').textContent = `$${tax.toFixed(2)}`;
+        $('#sumTot').textContent = `$${tot.toFixed(2)}`;
+      }
+
+      function closeOverlays() {
+        $('#backdrop').classList.add('hidden');
+        $('#cartDrawer').classList.add('drawer-closed');
+        $('#cartDrawer').classList.remove('drawer-open');
+        $('#checkoutModal').classList.add('hidden');
+        $('#checkoutModal').classList.remove('flex');
+      }
+
+      $('#btnOpenCart').addEventListener('click', () => {
+        closeOverlays(); renderCart();
+        $('#backdrop').classList.remove('hidden');
+        $('#cartDrawer').classList.remove('drawer-closed');
+        $('#cartDrawer').classList.add('drawer-open');
+      });
+      $('#btnCloseCart').addEventListener('click', closeOverlays);
+      $('#btnCloseCheckout').addEventListener('click', closeOverlays);
+      $('#btnFinishCheckout').addEventListener('click', closeOverlays);
+      $('#backdrop').addEventListener('click', closeOverlays);
+
+      $('#btnPromo').addEventListener('click', () => {
+        if ($('#promoCode').value.trim().toUpperCase() === 'EASE10') {
+          state.promo = true; renderCart(); showToast('Promo EASE10 applied (10% off)');
+        } else showToast('Try promo code EASE10');
+      });
+
+      function setCheckoutStep(n) {
+        $('#step1').classList.toggle('hidden', n !== 1);
+        $('#step2').classList.toggle('hidden', n !== 2);
+        $('#step3').classList.toggle('hidden', n !== 3);
+        const labels = { 1: 'Step 1 of 3 · Shipping Details', 2: 'Step 2 of 3 · Sandbox Payment', 3: 'Step 3 of 3 · Confirmed & Synced' };
+        $('#chkStepLabel').textContent = labels[n];
+      }
+
+      $('#btnStartCheckout').addEventListener('click', () => {
+        if (!state.cart.length) { showToast('Add an item to cart first'); return; }
+        closeOverlays(); setCheckoutStep(1);
+        $('#backdrop').classList.remove('hidden');
+        $('#checkoutModal').classList.remove('hidden');
+        $('#checkoutModal').classList.add('flex');
+      });
+      $('#btnToStep2').addEventListener('click', () => setCheckoutStep(2));
+      $('#btnBackStep1').addEventListener('click', () => setCheckoutStep(1));
+      $('#btnAutoCard').addEventListener('click', () => {
+        $('#chkCard').value = '4242 4242 4242 4242';
+        $('#chkExp').value = '12/28';
+        $('#chkCvc').value = '424';
+      });
+
+      $('#btnPlaceOrder').addEventListener('click', () => {
+        const shipCost = Number(document.querySelector('input[name="shipMode"]:checked')?.value || 0);
+        const { tot } = cartTotals(shipCost);
+        const orderId = `SE-${9042 + state.ordersCount}`;
+        let qtyTotal = 0;
+        state.cart.forEach((c) => {
+          const p = state.products.find((x) => x.id === c.id);
+          if (p) { p.stock = Math.max(0, p.stock - c.qty); qtyTotal += c.qty; }
+        });
+        state.revenue += tot;
+        state.ordersCount += 1;
+        state.orders.unshift(`[PAID] #${orderId} · $${tot.toFixed(2)} · stripe.payment_intent.succeeded · ${qtyTotal} unit(s) deducted`);
+        state.cart = [];
+        state.promo = false;
+        saveCart();
+        renderKpis(); renderCatalog(); renderCart();
+        $('#chkOrderSummary').textContent = `Order #${orderId} · $${tot.toFixed(2)} paid · ${qtyTotal} unit(s) deducted from inventory`;
+        setCheckoutStep(3);
+        showToast(`Order #${orderId} paid & synced!`);
+      });
+
+      // ---------- ADMIN INVENTORY ----------
+      let stockChart = null;
+      function renderAdmin() {
+        const lowCount = state.products.filter((p) => p.stock <= 5).length;
+        $('#lowStockBadge').textContent = `${lowCount} low stock`;
+        $('#adminTableBody').innerHTML = state.products.map((p) => `
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-2.5 pr-3">
+              <div class="font-semibold text-white">${p.name}</div>
+              <div class="text-[10px] font-mono text-slate-400">${p.sku}</div>
+            </td>
+            <td class="py-2.5 pr-3 text-slate-300">${p.category}</td>
+            <td class="py-2.5 pr-3 font-mono text-emerald-300">$${p.price.toFixed(2)}</td>
+            <td class="py-2.5 pr-3 font-mono ${p.stock <= 5 ? 'text-amber-300 font-bold' : 'text-slate-200'}">${p.stock}</td>
+            <td class="py-2.5 text-right space-x-1">
+              <button type="button" data-restock="${p.id}" class="adm-restock px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 text-[11px] font-semibold">+10</button>
+              <button type="button" data-del="${p.id}" class="adm-del px-2 py-1 rounded bg-slate-800 hover:bg-rose-900/60 text-rose-300 text-[11px] font-semibold">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+        $$('.adm-restock').forEach((b) => b.addEventListener('click', () => {
+          const p = state.products.find((x) => x.id === b.dataset.restock);
+          if (p) { p.stock += 10; renderAdmin(); renderAdminChart(); renderCatalog(); showToast(`Restocked ${p.sku} (+10)`); }
+        }));
+        $$('.adm-del').forEach((b) => b.addEventListener('click', () => {
+          state.products = state.products.filter((x) => x.id !== b.dataset.del);
+          state.cart = state.cart.filter((c) => c.id !== b.dataset.del);
+          saveCart(); renderKpis(); renderAdmin(); renderAdminChart(); renderCatalog();
+          showToast('SKU deleted from inventory');
+        }));
+        $('#ordersFeed').innerHTML = state.orders.map((o) => `<div class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">${o}</div>`).join('');
+      }
+
+      function renderAdminChart() {
+        const ctx = $('#adminStockChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const labels = state.products.map((p) => p.sku);
+        const vals = state.products.map((p) => p.stock);
+        if (stockChart) {
+          stockChart.data.labels = labels;
+          stockChart.data.datasets[0].data = vals;
+          stockChart.update();
+          return;
+        }
+        stockChart = new Chart(ctx, {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Units', data: vals, backgroundColor: 'rgba(52,211,153,0.75)', borderRadius: 6 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+              y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.12)' } }
+            }
+          }
+        });
+      }
+
+      $('#addSkuForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = {
+          id: `p${Date.now()}`,
+          sku: $('#newSku').value.trim().toUpperCase(),
+          name: $('#newName').value.trim(),
+          category: $('#newCat').value,
+          price: Number($('#newPrice').value),
+          stock: Number($('#newStock').value),
+          rating: 4.9,
+          color: 'from-emerald-500/25 to-slate-900',
+          icon: 'package'
+        };
+        state.products.unshift(item);
+        e.target.reset();
+        renderKpis(); renderAdmin(); renderAdminChart(); renderCatalog();
+        showToast(`Created SKU ${item.sku} in inventory`);
+      });
+
+      // ---------- API & SEO SELF-AUDIT ----------
+      let activeFile = 'server.js';
+      function showCode(f) {
+        activeFile = f;
+        $('#codeViewer').textContent = CODE_SNIPPETS[f];
+        $$('.code-btn').forEach((b) => {
+          const on = b.dataset.file === f;
+          b.className = `code-btn px-2.5 py-1 rounded-lg text-xs font-semibold border ${on ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' : 'bg-slate-900 text-slate-300 border-slate-700'}`;
+        });
+      }
+      $$('.code-btn').forEach((b) => b.addEventListener('click', () => showCode(b.dataset.file)));
+      $('#btnCopyCode').addEventListener('click', () => copyText(CODE_SNIPPETS[activeFile], activeFile));
+
+      function testEndpoint(ep) {
+        let out = {};
+        if (ep === 'get_products') out = { status: 200, count: state.products.length, data: state.products.slice(0, 3).map(({ sku, name, price, stock }) => ({ sku, name, price, stock })) };
+        else if (ep === 'post_order') out = { status: 201, orderId: `SE-${9042 + state.ordersCount}`, atomicStockLocked: true, totalOrders: state.ordersCount };
+        else if (ep === 'webhook') out = { status: 200, received: true, event: 'payment_intent.succeeded', signatureVerified: true };
+        else out = { status: 200, service: 'shopease-node-api', mongodb: 'connected', skus: state.products.length };
+        $('#apiConsole').textContent = JSON.stringify(out, null, 2);
+      }
+      $$('.ep-btn').forEach((b) => b.addEventListener('click', () => testEndpoint(b.dataset.ep)));
+
+      function runSeoSelfAudit() {
+        const title = document.title.trim();
+        const desc = (document.querySelector('meta[name="description"]')?.content || '').trim();
+        const canonical = (document.querySelector('link[rel="canonical"]')?.href || '').trim();
+        const checks = [
+          ['lang="en"', document.documentElement.lang === 'en'],
+          ['Viewport Meta', !!document.querySelector('meta[name="viewport"]')],
+          [`Title (${title.length}ch)`, title.length >= 35 && title.length <= 65],
+          [`Desc (${desc.length}ch)`, desc.length >= 110 && desc.length <= 165],
+          ['HTTPS Canonical', canonical.startsWith('https://')],
+          ['Indexable Robots', (document.querySelector('meta[name="robots"]')?.content || '').includes('index')],
+          ['Open Graph', !!document.querySelector('meta[property="og:title"]')],
+          ['Twitter Card', !!document.querySelector('meta[name="twitter:card"]')],
+          ['JSON-LD Schema', !!document.querySelector('script[type="application/ld+json"]')],
+          ['Single H1', document.querySelectorAll('h1').length === 1]
+        ];
+        const passed = checks.filter((c) => c[1]).length;
+        $('#seoBadge').textContent = `${Math.round((passed / checks.length) * 100)}/100`;
+        $('#seoGrid').innerHTML = checks.map(([k, ok]) => `<div class="px-2.5 py-1.5 rounded-lg border flex justify-between ${ok ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' : 'bg-rose-500/10 border-rose-400/30 text-rose-200'}"><span>${k}</span><strong>${ok ? 'PASS' : 'FIX'}</strong></div>`).join('');
+      }
+
+      // ---------- INIT ----------
+      renderKpis();
+      renderCatalog();
+      renderCart();
+      showCode('server.js');
+      testEndpoint('get_products');
+      runSeoSelfAudit();
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>

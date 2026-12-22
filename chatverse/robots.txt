@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mdtipu070.github.io/chatverse/sitemap.xml
